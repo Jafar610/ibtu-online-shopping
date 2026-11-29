@@ -68,6 +68,7 @@ export default function AdminSidebar({ isCollapsed = false, onCloseMobile }) {
   }, [location.pathname])
 
   const navGroups = getFilteredAdminNavigation(user?.role || 'admin')
+  const allNavItems = navGroups.flatMap((g) => g.items)
 
   const resolveBadge = (item) => {
     if (!navCounts) return item.badge || null
@@ -124,9 +125,17 @@ export default function AdminSidebar({ isCollapsed = false, onCloseMobile }) {
               {group.items.map((item) => {
                 const Icon = ICON_MAP[item.icon] || LayoutDashboard
                 const badgeText = resolveBadge(item)
+                const hasMoreSpecificMatch = allNavItems.some(
+                  (other) =>
+                    other.path !== item.path &&
+                    other.path.startsWith(`${item.path}/`) &&
+                    (location.pathname === other.path || location.pathname.startsWith(`${other.path}/`))
+                )
                 const isActive =
                   location.pathname === item.path ||
-                  (item.path !== '/admin/dashboard' && location.pathname.startsWith(`${item.path}/`)) ||
+                  (!hasMoreSpecificMatch &&
+                    item.path !== '/admin/dashboard' &&
+                    location.pathname.startsWith(`${item.path}/`)) ||
                   (item.path === '/admin/dashboard' && location.pathname === '/admin')
 
                 return (
