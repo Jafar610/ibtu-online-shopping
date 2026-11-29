@@ -153,17 +153,18 @@ export default function AdminCouponsPage() {
 
         <AdminPageHeader
           title="Promotional Coupons & Vouchers"
-          subtitle="Manage discount codes, validity windows, and redemption limits persisted in the backend."
-        >
-          <button
-            type="button"
-            onClick={handleOpenCreate}
-            className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#103321] text-white text-xs font-semibold rounded-xl hover:bg-[#103321]/90 transition-colors shadow-xs cursor-pointer"
-          >
-            <Plus className="w-4 h-4 text-[#95C623]" />
-            Create Coupon
-          </button>
-        </AdminPageHeader>
+          description="Manage discount codes, validity windows, and redemption limits persisted in the backend."
+          action={
+            <button
+              type="button"
+              onClick={handleOpenCreate}
+              className="inline-flex items-center gap-2 px-4 py-2.5 bg-[#103321] text-white text-xs font-semibold rounded-xl hover:bg-[#103321]/90 transition-colors shadow-xs cursor-pointer"
+            >
+              <Plus className="w-4 h-4 text-[#95C623]" />
+              Create Coupon
+            </button>
+          }
+        />
 
         {feedback && (
           <div
@@ -308,6 +309,7 @@ export default function AdminCouponsPage() {
         )}
 
         <CouponFormModal
+          key={editingCoupon ? `edit-${editingCoupon.id}` : isFormModalOpen ? 'create-open' : 'create-closed'}
           isOpen={isFormModalOpen}
           onClose={() => {
             setIsFormModalOpen(false)
