@@ -26,7 +26,9 @@ import AdminPageHeader from '../../components/admin/AdminPageHeader'
 import AdminStatusBadge from '../../components/admin/AdminStatusBadge'
 import ConfirmActionModal from '../../components/admin/ConfirmActionModal'
 import ShipmentTimeline from '../../components/admin/ShipmentTimeline'
+import ShipmentFormModal from '../../components/admin/ShipmentFormModal'
 import adminOrderApi from '../../services/api/adminOrderApi'
+import adminShipmentApi from '../../services/api/adminShipmentApi'
 
 // Backend-authoritative valid order status transitions
 const VALID_ORDER_STATUS_TRANSITIONS = {
@@ -60,6 +62,7 @@ export default function AdminOrderDetailsPage() {
   // Confirmation Modal
   const [cancelModalOpen, setCancelModalOpen] = useState(false)
   const [cancelLoading, setCancelLoading] = useState(false)
+  const [shipmentModalOpen, setShipmentModalOpen] = useState(false)
   const [feedback, setFeedback] = useState(null)
 
   const showFeedback = (msg, type = 'success') => {
@@ -244,6 +247,19 @@ export default function AdminOrderDetailsPage() {
       alert(err.message || 'Cancellation failed.')
     } finally {
       setCancelLoading(false)
+    }
+  }
+
+  // Handle create shipment
+  const handleCreateShipment = async (payload) => {
+    try {
+      await adminShipmentApi.createShipment(order.id, payload)
+      setShipmentModalOpen(false)
+      await loadData()
+      showFeedback(`Shipment created for Order ${order.orderNumber}!`)
+      return { success: true }
+    } catch (err) {
+      return { success: false, message: err.message || 'Failed to create shipment.' }
     }
   }
 
@@ -457,13 +473,14 @@ export default function AdminOrderDetailsPage() {
                     <ExternalLink className="w-3.5 h-3.5" />
                   </Link>
                 ) : (
-                  <Link
-                    to="/admin/shipments"
-                    className="inline-flex items-center gap-1 text-xs font-bold text-[#95C623] hover:underline"
+                  <button
+                    type="button"
+                    onClick={() => setShipmentModalOpen(true)}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-[#95C623] hover:underline cursor-pointer"
                   >
                     <PlusCircle className="w-3.5 h-3.5" />
                     <span>Create Shipment</span>
-                  </Link>
+                  </button>
                 )}
               </div>
 
@@ -769,6 +786,15 @@ export default function AdminOrderDetailsPage() {
           inputRequired={true}
           onConfirm={handleCancelOrder}
           onCancel={() => setCancelModalOpen(false)}
+        />
+
+        {/* Create Shipment Modal */}
+        <ShipmentFormModal
+          isOpen={shipmentModalOpen}
+          mode="create"
+          eligibleOrders={order ? [order] : []}
+          onClose={() => setShipmentModalOpen(false)}
+          onSubmit={handleCreateShipment}
         />
       </div>
     </AdminLayout>
