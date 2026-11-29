@@ -28,6 +28,10 @@ export default function AdminPaymentDetailsPage() {
   const [error, setError] = useState(null)
   const [reviewModalOpen, setReviewModalOpen] = useState(false)
   const [feedback, setFeedback] = useState(null)
+  const [receiptBlobUrl, setReceiptBlobUrl] = useState(null)
+  const [receiptLoading, setReceiptLoading] = useState(false)
+  const [receiptError, setReceiptError] = useState(null)
+  const [receiptReloadKey, setReceiptReloadKey] = useState(0)
 
   const showFeedback = (msg, type = 'success') => {
     setFeedback({ msg, type })
@@ -50,6 +54,49 @@ export default function AdminPaymentDetailsPage() {
   useEffect(() => {
     loadPayment()
   }, [loadPayment])
+
+  const resolvedPaymentId = payment?.paymentId || payment?.id
+  const hasReceipt = Boolean(payment?.receipt?.hasReceipt)
+
+  useEffect(() => {
+    if (!resolvedPaymentId || !hasReceipt) {
+      setReceiptBlobUrl(null)
+      setReceiptError(null)
+      setReceiptLoading(false)
+      return
+    }
+
+    let active = true
+    let createdUrl = null
+
+    const timer = setTimeout(async () => {
+      setReceiptLoading(true)
+      setReceiptError(null)
+      try {
+        const url = await adminPaymentApi.getReceiptBlobUrl(resolvedPaymentId)
+        if (active) {
+          createdUrl = url
+          setReceiptBlobUrl(url)
+        } else if (url) {
+          URL.revokeObjectURL(url)
+        }
+      } catch (err) {
+        if (active) {
+          setReceiptError(err.message || 'Failed to load transfer slip from server.')
+        }
+      } finally {
+        if (active) setReceiptLoading(false)
+      }
+    }, 0)
+
+    return () => {
+      active = false
+      clearTimeout(timer)
+      if (createdUrl) {
+        URL.revokeObjectURL(createdUrl)
+      }
+    }
+  }, [resolvedPaymentId, hasReceipt, receiptReloadKey])
 
   const formatCurrency = (val) =>
     new Intl.NumberFormat('en-ET', { style: 'currency', currency: 'ETB', maximumFractionDigits: 0 }).format(val || 0)
@@ -345,9 +392,27 @@ export default function AdminPaymentDetailsPage() {
               {receipt.hasReceipt ? (
                 <div className="space-y-4">
                   <div className="rounded-2xl border border-gray-200 bg-gray-100 overflow-hidden aspect-video max-h-80 flex items-center justify-center">
-                    {receipt.receiptBlobUrl || receipt.receiptImage ? (
+                    {receiptLoading ? (
+                      <div className="text-center space-y-2 p-8">
+                        <Loader2 className="w-7 h-7 animate-spin text-[#103321] mx-auto" />
+                        <p className="text-xs text-gray-500">Loading transfer slip…</p>
+                      </div>
+                    ) : receiptError ? (
+                      <div className="text-center space-y-2 p-8">
+                        <AlertTriangle className="w-7 h-7 text-rose-500 mx-auto" />
+                        <p className="text-xs text-rose-700">{receiptError}</p>
+                        <button
+                          type="button"
+                          onClick={() => setReceiptReloadKey((k) => k + 1)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#103321] text-white text-xs font-bold hover:bg-[#103321]/90 cursor-pointer"
+                        >
+                          <RotateCcw className="w-3 h-3" />
+                          Retry
+                        </button>
+                      </div>
+                    ) : receiptBlobUrl || receipt.receiptBlobUrl || receipt.receiptImage ? (
                       <img
-                        src={receipt.receiptBlobUrl || receipt.receiptImage}
+                        src={receiptBlobUrl || receipt.receiptBlobUrl || receipt.receiptImage}
                         alt="Transfer Slip"
                         className="w-full h-full object-contain"
                       />
@@ -355,11 +420,25 @@ export default function AdminPaymentDetailsPage() {
                       <div className="text-center space-y-2 p-8">
                         <FileText className="w-8 h-8 text-gray-400 mx-auto" />
                         <p className="text-xs text-gray-500">
-                          Receipt on file. Click "Review Slip" to load and inspect.
+                          No transfer slip preview available.
                         </p>
                       </div>
                     )}
                   </div>
+
+                  {receiptBlobUrl && (
+                    <div className="flex justify-end">
+                      <a
+                        href={receiptBlobUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#103321] hover:text-[#95C623] transition-colors"
+                      >
+                        <ExternalLink className="w-3.5 h-3.5" />
+                        <span>Open Full Slip</span>
+                      </a>
+                    </div>
+                  )}
 
                   {receipt.rejectionReason && (
                     <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl text-xs text-rose-900">
