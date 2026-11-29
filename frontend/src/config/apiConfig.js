@@ -169,6 +169,7 @@ export const API_ENDPOINTS = {
   },
   ADMIN_DASHBOARD: {
     METRICS: '/admin/dashboard',
+    NAV_COUNTS: '/admin/nav-counts',
   },
   ADMIN_REPORTS: {
     SALES_TRENDS: '/admin/reports/sales-trends',

@@ -21,6 +21,7 @@ router.get('/dashboard', requireRole('Admin'), AdminController.getDashboard);
 router.get('/reports/sales-trends', requireRole('Admin'), AdminController.getSalesTrends);
 router.get('/audit-logs', requireRole('Admin'), AdminController.getAuditLogs);
 router.get('/notifications', requireRole('Admin', 'Data Encoder'), AdminController.getNotifications);
+router.get('/nav-counts', requireRole('Admin', 'Data Encoder'), AdminController.getNavCounts);
 
 // Permission-protected route: Requires 'roles.manage' permission (Admin only, Data Encoder lacks this)
 router.get('/roles', requirePermission('roles.manage'), AdminController.getRolesAndPermissions);

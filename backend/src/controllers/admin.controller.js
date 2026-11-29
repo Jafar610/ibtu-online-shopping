@@ -387,6 +387,42 @@ class AdminController {
       next(err);
     }
   }
+
+  /**
+   * Get live sidebar badge counts for Admin / Data Encoder
+   * GET /api/admin/nav-counts
+   * Requires: requireRole('Admin', 'Data Encoder')
+   */
+  static async getNavCounts(req, res, next) {
+    try {
+      const isAdmin = await PermissionService.hasRole(req.user.id, ['Admin']);
+
+      const [[productRows], [lowStockRows]] = await Promise.all([
+        pool.execute('SELECT COUNT(*) AS total_products FROM products'),
+        pool.execute(
+          `SELECT COUNT(*) AS low_stock_count
+           FROM product_variants
+           WHERE is_active = 1 AND stock_quantity <= low_stock_threshold`
+        ),
+      ]);
+
+      let pendingOrders = 0;
+      if (isAdmin) {
+        const [[orderRows]] = await pool.execute(
+          `SELECT COUNT(*) AS pending_orders FROM orders WHERE order_status = 'pending'`
+        );
+        pendingOrders = Number(orderRows[0]?.pending_orders || 0);
+      }
+
+      return ApiResponse.success(res, 'Navigation counts retrieved successfully', {
+        total_products: Number(productRows[0]?.total_products || 0),
+        pending_orders: pendingOrders,
+        low_stock_count: Number(lowStockRows[0]?.low_stock_count || 0),
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
 }
 
 module.exports = AdminController;

@@ -200,6 +200,43 @@ async function runTests() {
         logsAdmin.body.data.pagination?.limit === 5 &&
         typeof logsAdmin.body.data.pagination?.total === 'number'
     );
+
+    // 6. Admin Notifications Endpoint
+    console.log('\n[6] Admin Notifications Endpoint');
+    const notifUnauth = await request('GET', '/api/admin/notifications');
+    check('Unauthenticated /admin/notifications returns 401', notifUnauth.status === 401);
+
+    const notifCust = await request('GET', '/api/admin/notifications', null, customerToken);
+    check('Customer /admin/notifications returns 403', notifCust.status === 403);
+
+    const notifEnc = await request('GET', '/api/admin/notifications', null, encoderToken);
+    check(
+      'Data Encoder /admin/notifications returns 200 with notifications array',
+      notifEnc.status === 200 && Array.isArray(notifEnc.body.data.notifications)
+    );
+
+    const notifAdmin = await request('GET', '/api/admin/notifications', null, adminToken);
+    check(
+      'Admin /admin/notifications returns 200 with notifications array',
+      notifAdmin.status === 200 && Array.isArray(notifAdmin.body.data.notifications)
+    );
+
+    // 7. Admin Navigation Counts Endpoint
+    console.log('\n[7] Admin Navigation Counts Endpoint');
+    const navUnauth = await request('GET', '/api/admin/nav-counts');
+    check('Unauthenticated /admin/nav-counts returns 401', navUnauth.status === 401);
+
+    const navCust = await request('GET', '/api/admin/nav-counts', null, customerToken);
+    check('Customer /admin/nav-counts returns 403', navCust.status === 403);
+
+    const navAdmin = await request('GET', '/api/admin/nav-counts', null, adminToken);
+    check(
+      'Admin /admin/nav-counts returns 200 with numeric counts',
+      navAdmin.status === 200 &&
+        typeof navAdmin.body.data.total_products === 'number' &&
+        typeof navAdmin.body.data.pending_orders === 'number' &&
+        typeof navAdmin.body.data.low_stock_count === 'number'
+    );
   } catch (err) {
     console.error('Fatal test error:', err);
     failed++;

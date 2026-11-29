@@ -25,7 +25,6 @@ export const ADMIN_NAV_GROUPS = [
         path: '/admin/products',
         icon: 'Shirt',
         roles: ['admin', 'data_encoder'],
-        badge: '86',
       },
       {
         id: 'categories',
@@ -46,7 +45,6 @@ export const ADMIN_NAV_GROUPS = [
         path: '/admin/orders',
         icon: 'ShoppingBag',
         roles: ['admin'],
-        badge: '18',
         badgeColor: 'amber',
       },
       {
@@ -82,7 +80,6 @@ export const ADMIN_NAV_GROUPS = [
         path: '/admin/inventory',
         icon: 'Boxes',
         roles: ['admin', 'data_encoder'],
-        badge: '5 Low',
         badgeColor: 'rose',
       },
       {

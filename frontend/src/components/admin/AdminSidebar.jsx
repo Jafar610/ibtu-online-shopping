@@ -1,3 +1,4 @@
+import { useState, useEffect } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -21,6 +22,8 @@ import {
 } from 'lucide-react'
 import { getFilteredAdminNavigation } from '../../data/admin/adminNavigation'
 import { useAuth } from '../../context/AuthContext'
+import apiClient from '../../services/api/apiClient'
+import { API_ENDPOINTS } from '../../config/apiConfig'
 
 const ICON_MAP = {
   LayoutDashboard,
@@ -44,8 +47,39 @@ const ICON_MAP = {
 export default function AdminSidebar({ isCollapsed = false, onCloseMobile }) {
   const location = useLocation()
   const { user } = useAuth()
+  const [navCounts, setNavCounts] = useState(null)
+
+  useEffect(() => {
+    let active = true
+    const timer = setTimeout(async () => {
+      try {
+        const res = await apiClient.get(API_ENDPOINTS.ADMIN_DASHBOARD.NAV_COUNTS)
+        if (active && res?.data) {
+          setNavCounts(res.data)
+        }
+      } catch {
+        // Keep sidebar functional if counts fail to load
+      }
+    }, 0)
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [location.pathname])
 
   const navGroups = getFilteredAdminNavigation(user?.role || 'admin')
+
+  const resolveBadge = (item) => {
+    if (!navCounts) return item.badge || null
+    if (item.id === 'products') return String(navCounts.total_products ?? 0)
+    if (item.id === 'orders') {
+      return navCounts.pending_orders > 0 ? String(navCounts.pending_orders) : null
+    }
+    if (item.id === 'inventory') {
+      return navCounts.low_stock_count > 0 ? `${navCounts.low_stock_count} Low` : null
+    }
+    return item.badge || null
+  }
 
   return (
     <aside
@@ -89,6 +123,7 @@ export default function AdminSidebar({ isCollapsed = false, onCloseMobile }) {
             <div className="space-y-0.5">
               {group.items.map((item) => {
                 const Icon = ICON_MAP[item.icon] || LayoutDashboard
+                const badgeText = resolveBadge(item)
                 const isActive =
                   location.pathname === item.path ||
                   (item.path !== '/admin/dashboard' && location.pathname.startsWith(`${item.path}/`)) ||
@@ -116,7 +151,7 @@ export default function AdminSidebar({ isCollapsed = false, onCloseMobile }) {
                       <span className="truncate flex-1">{item.label}</span>
                     )}
 
-                    {!isCollapsed && item.badge && (
+                    {!isCollapsed && badgeText && (
                       <span
                         className={`text-[10px] font-extrabold px-1.5 py-0.2 rounded-full ${
                           isActive
@@ -128,7 +163,7 @@ export default function AdminSidebar({ isCollapsed = false, onCloseMobile }) {
                             : 'bg-white/20 text-white'
                         }`}
                       >
-                        {item.badge}
+                        {badgeText}
                       </span>
                     )}
                   </Link>
