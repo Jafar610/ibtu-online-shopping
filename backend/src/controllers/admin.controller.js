@@ -8,6 +8,7 @@
 
 const { pool } = require('../config/database');
 const ApiResponse = require('../utils/api-response');
+const PermissionService = require('../services/permission.service');
 
 class AdminController {
   /**
@@ -259,6 +260,128 @@ class AdminController {
           total,
           totalPages,
         },
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
+   * Get live actionable notifications for Admin / Data Encoder navbar
+   * GET /api/admin/notifications
+   * Requires: requireRole('Admin', 'Data Encoder')
+   */
+  static async getNotifications(req, res, next) {
+    try {
+      const isAdmin = await PermissionService.hasRole(req.user.id, ['Admin']);
+      const notifications = [];
+
+      const [lowStockRows] = await pool.execute(
+        `SELECT pv.id, pv.sku, pv.stock_quantity, pv.low_stock_threshold, pv.updated_at, p.name AS product_name
+         FROM product_variants pv
+         INNER JOIN products p ON pv.product_id = p.id
+         WHERE pv.is_active = 1 AND pv.stock_quantity <= pv.low_stock_threshold
+         ORDER BY pv.stock_quantity ASC, pv.updated_at DESC
+         LIMIT 5`
+      );
+
+      for (const row of lowStockRows) {
+        notifications.push({
+          id: `low-stock-${row.id}`,
+          type: 'inventory',
+          title: row.stock_quantity <= 0 ? 'Out of Stock Variant' : 'Low Stock Alert',
+          description: `${row.product_name} (${row.sku}) has ${row.stock_quantity} unit${
+            row.stock_quantity === 1 ? '' : 's'
+          } remaining.`,
+          created_at: row.updated_at,
+          link: '/admin/inventory',
+        });
+      }
+
+      if (isAdmin) {
+        const [[pendingPayments], [pendingOrders], [pendingReviews], [newMessages]] = await Promise.all([
+          pool.execute(
+            `SELECT p.id, p.payment_reference, p.amount, p.created_at, o.order_number, o.customer_name
+             FROM payments p
+             INNER JOIN orders o ON p.order_id = o.id
+             WHERE p.payment_status = 'processing'
+                OR p.transaction_response LIKE '%"verification_status":"awaiting_review"%'
+             ORDER BY p.created_at DESC
+             LIMIT 5`
+          ),
+          pool.execute(
+            `SELECT id, order_number, customer_name, total_amount, placed_at, created_at
+             FROM orders
+             WHERE order_status = 'pending'
+             ORDER BY COALESCE(placed_at, created_at) DESC
+             LIMIT 5`
+          ),
+          pool.execute(
+            `SELECT r.id, r.rating, r.created_at, p.name AS product_name
+             FROM product_reviews r
+             INNER JOIN products p ON r.product_id = p.id
+             WHERE r.review_status = 'pending'
+             ORDER BY r.created_at DESC
+             LIMIT 5`
+          ),
+          pool.execute(
+            `SELECT id, name, subject, created_at
+             FROM contact_messages
+             WHERE message_status = 'new'
+             ORDER BY created_at DESC
+             LIMIT 5`
+          ),
+        ]);
+
+        for (const row of pendingPayments) {
+          notifications.push({
+            id: `payment-${row.id}`,
+            type: 'payment',
+            title: 'Payment Receipt Awaiting Review',
+            description: `${row.customer_name || 'Customer'} submitted ${Number(row.amount || 0).toLocaleString()} ETB for Order ${row.order_number}.`,
+            created_at: row.created_at,
+            link: `/admin/payments/${row.id}`,
+          });
+        }
+
+        for (const row of pendingOrders) {
+          notifications.push({
+            id: `order-${row.id}`,
+            type: 'order',
+            title: 'Pending Order Confirmation',
+            description: `Order ${row.order_number} from ${row.customer_name || 'Customer'} (${Number(row.total_amount || 0).toLocaleString()} ETB).`,
+            created_at: row.placed_at || row.created_at,
+            link: `/admin/orders/${row.id}`,
+          });
+        }
+
+        for (const row of pendingReviews) {
+          notifications.push({
+            id: `review-${row.id}`,
+            type: 'review',
+            title: 'Product Review Pending Moderation',
+            description: `${row.rating}★ review submitted for ${row.product_name}.`,
+            created_at: row.created_at,
+            link: `/admin/reviews/${row.id}`,
+          });
+        }
+
+        for (const row of newMessages) {
+          notifications.push({
+            id: `message-${row.id}`,
+            type: 'message',
+            title: 'New Customer Message',
+            description: `${row.name}: ${row.subject || 'Inquiry'}`,
+            created_at: row.created_at,
+            link: `/admin/contact-messages/${row.id}`,
+          });
+        }
+      }
+
+      notifications.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+
+      return ApiResponse.success(res, 'Admin notifications retrieved successfully', {
+        notifications: notifications.slice(0, 20),
       });
     } catch (err) {
       next(err);

@@ -176,6 +176,9 @@ export const API_ENDPOINTS = {
   ADMIN_AUDIT_LOGS: {
     LIST: '/admin/audit-logs',
   },
+  ADMIN_NOTIFICATIONS: {
+    LIST: '/admin/notifications',
+  },
   ADMIN_ROLES: {
     LIST: '/admin/roles',
   },
