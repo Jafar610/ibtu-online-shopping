@@ -48,6 +48,7 @@ const adminCouponRoutes = require('./routes/admin-coupon.routes');
 const adminCustomerRoutes = require('./routes/admin-customer.routes');
 const adminReviewRoutes = require('./routes/admin-review.routes');
 const adminContactMessageRoutes = require('./routes/admin-contact-message.routes');
+const AdminContactMessageController = require('./controllers/admin-contact-message.controller');
 
 // ─── Express App Instance ─────────────────────────────────────────────────────
 const app = express();
@@ -121,6 +122,7 @@ app.use('/api/coupons', couponRoutes);
 app.use('/api/admin/coupons', adminCouponRoutes);
 app.use('/api/admin/customers', adminCustomerRoutes);
 app.use('/api/admin/reviews', adminReviewRoutes);
+app.post('/api/contact-messages', AdminContactMessageController.createPublicMessage);
 app.use('/api/admin/contact-messages', adminContactMessageRoutes);
 
 // 6. 404 Not Found Middleware (catches any unmatched route)

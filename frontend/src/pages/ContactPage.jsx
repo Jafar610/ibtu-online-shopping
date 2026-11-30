@@ -21,6 +21,8 @@ import SearchOverlay from '../components/layout/SearchOverlay'
 import Footer from '../components/layout/Footer'
 import CartDrawer from '../components/cart/CartDrawer'
 import QuickViewModal from '../components/product/QuickViewModal'
+import apiClient from '../services/api/apiClient'
+import { API_ENDPOINTS } from '../config/apiConfig'
 
 export default function ContactPage() {
   const [currentLang, setCurrentLang] = useState('EN')
@@ -87,7 +89,7 @@ export default function ContactPage() {
     if (submitError) setSubmitError(null)
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     const validationErrors = validate()
 
@@ -100,35 +102,20 @@ export default function ContactPage() {
     setIsSubmitting(true)
     setSubmitError(null)
 
-    // Simulate mock submission delay and persist to admin contact messages
-    setTimeout(() => {
-      try {
-        const raw = localStorage.getItem('ibtu_admin_contact_messages')
-        const existing = raw ? JSON.parse(raw) : []
-        const newMsg = {
-          id: `MSG-2026-${String(existing.length + 1).padStart(3, '0')}`,
-          senderName: formData.fullName.trim(),
-          email: formData.email.trim(),
-          phone: formData.phone.trim(),
-          subject: formData.subject.trim(),
-          message: formData.message.trim(),
-          submissionDate: new Date().toISOString(),
-          status: 'New',
-          assignedTo: 'Admin Support',
-          adminNotes: 'Submitted via public Contact Us form.',
-          replies: [],
-        }
-        localStorage.setItem(
-          'ibtu_admin_contact_messages',
-          JSON.stringify([newMsg, ...existing])
-        )
-      } catch {
-        // ignore
-      }
-
-      setIsSubmitting(false)
+    try {
+      await apiClient.post(API_ENDPOINTS.CONTACT_MESSAGES.CREATE, {
+        name: formData.fullName.trim(),
+        email: formData.email.trim(),
+        phone: formData.phone.trim() || null,
+        subject: formData.subject.trim(),
+        message: formData.message.trim(),
+      })
       setIsSubmitted(true)
-    }, 700)
+    } catch (err) {
+      setSubmitError(err?.message || 'Failed to send message. Please try again.')
+    } finally {
+      setIsSubmitting(false)
+    }
   }
 
   const handleReset = () => {

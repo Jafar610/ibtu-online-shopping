@@ -115,7 +115,6 @@ export const ADMIN_NAV_GROUPS = [
         path: '/admin/messages',
         icon: 'MessageSquare',
         roles: ['admin'],
-        badge: '3',
       },
     ],
   },

@@ -237,6 +237,22 @@ async function runTests() {
         typeof navAdmin.body.data.pending_orders === 'number' &&
         typeof navAdmin.body.data.low_stock_count === 'number'
     );
+
+    // 8. Admin Staff Users Endpoint
+    console.log('\n[8] Admin Staff Users Endpoint');
+    const usersUnauth = await request('GET', '/api/admin/users');
+    check('Unauthenticated /admin/users returns 401', usersUnauth.status === 401);
+
+    const usersEnc = await request('GET', '/api/admin/users', null, encoderToken);
+    check('Data Encoder /admin/users returns 403', usersEnc.status === 403);
+
+    const usersAdmin = await request('GET', '/api/admin/users?page=1&limit=5', null, adminToken);
+    check(
+      'Admin /admin/users returns 200 with staff list and pagination',
+      usersAdmin.status === 200 &&
+        Array.isArray(usersAdmin.body.data.users) &&
+        typeof usersAdmin.body.data.pagination?.total === 'number'
+    );
   } catch (err) {
     console.error('Fatal test error:', err);
     failed++;

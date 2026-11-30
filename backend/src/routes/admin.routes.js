@@ -23,6 +23,12 @@ router.get('/audit-logs', requireRole('Admin'), AdminController.getAuditLogs);
 router.get('/notifications', requireRole('Admin', 'Data Encoder'), AdminController.getNotifications);
 router.get('/nav-counts', requireRole('Admin', 'Data Encoder'), AdminController.getNavCounts);
 
+// Staff user management (Admin only)
+router.get('/users', requireRole('Admin'), AdminController.getStaffUsers);
+router.get('/users/:userId', requireRole('Admin'), AdminController.getStaffUserDetails);
+router.post('/users', requireRole('Admin'), AdminController.createStaffUser);
+router.patch('/users/:userId', requireRole('Admin'), AdminController.updateStaffUser);
+
 // Permission-protected route: Requires 'roles.manage' permission (Admin only, Data Encoder lacks this)
 router.get('/roles', requirePermission('roles.manage'), AdminController.getRolesAndPermissions);
 

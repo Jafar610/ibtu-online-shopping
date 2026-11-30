@@ -5,7 +5,7 @@
     "account_number": "+251911223344",
     "instructions": "Transfer the exact order total to our Telebirr merchant/phone number. After completing the transfer, take a screenshot of the confirmation SMS or transaction screen and upload it on your order confirmation page.",
     "is_active": true,
-    "updated_at": "2026-11-29T19:23:43.993Z"
+    "updated_at": "2026-11-30T14:14:41.702Z"
   },
   "cbe_birr": {
     "provider_name": "CBE Birr",

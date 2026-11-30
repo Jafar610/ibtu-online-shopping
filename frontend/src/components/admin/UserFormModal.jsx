@@ -14,6 +14,7 @@ export default function UserFormModal({
     lastName: '',
     email: '',
     phone: '',
+    password: '',
     role: 'data_encoder',
     status: 'Active',
     notes: '',
@@ -28,6 +29,7 @@ export default function UserFormModal({
         lastName: user.lastName || '',
         email: user.email || '',
         phone: user.phone || '',
+        password: '',
         role: user.role || 'data_encoder',
         status: user.status || 'Active',
         notes: user.notes || '',
@@ -38,6 +40,7 @@ export default function UserFormModal({
         lastName: '',
         email: '',
         phone: '',
+        password: '',
         role: 'data_encoder',
         status: 'Active',
         notes: '',
@@ -61,6 +64,10 @@ export default function UserFormModal({
 
     if (!formData.phone.trim()) {
       errs.phone = 'Phone number is required.'
+    }
+
+    if (!isEdit && (!formData.password || formData.password.length < 8)) {
+      errs.password = 'Initial password must be at least 8 characters.'
     }
 
     setErrors(errs)
@@ -217,6 +224,28 @@ export default function UserFormModal({
               <p className="text-[11px] text-rose-500 mt-1">{errors.phone}</p>
             )}
           </div>
+
+          {!isEdit && (
+            <div>
+              <label className="block text-xs font-semibold text-gray-700 mb-1">
+                Initial Password *
+              </label>
+              <input
+                type="password"
+                value={formData.password}
+                onChange={(e) => setFormData({ ...formData, password: e.target.value })}
+                placeholder="Minimum 8 characters"
+                className={`w-full px-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 ${
+                  errors.password
+                    ? 'border-rose-400 focus:ring-rose-200'
+                    : 'border-gray-200 focus:ring-[#103321]/20 focus:border-[#103321]'
+                }`}
+              />
+              {errors.password && (
+                <p className="text-[11px] text-rose-500 mt-1">{errors.password}</p>
+              )}
+            </div>
+          )}
 
           {/* Role and Status Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">

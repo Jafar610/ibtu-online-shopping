@@ -6,8 +6,10 @@
  * Handles administrative metrics and RBAC management.
  */
 
+const bcrypt = require('bcryptjs');
 const { pool } = require('../config/database');
 const ApiResponse = require('../utils/api-response');
+const AppError = require('../utils/app-error');
 const PermissionService = require('../services/permission.service');
 
 class AdminController {
@@ -407,20 +409,368 @@ class AdminController {
       ]);
 
       let pendingOrders = 0;
+      let newMessages = 0;
       if (isAdmin) {
-        const [[orderRows]] = await pool.execute(
-          `SELECT COUNT(*) AS pending_orders FROM orders WHERE order_status = 'pending'`
-        );
+        const [[orderRows], [messageRows]] = await Promise.all([
+          pool.execute(`SELECT COUNT(*) AS pending_orders FROM orders WHERE order_status = 'pending'`),
+          pool.execute(`SELECT COUNT(*) AS new_messages FROM contact_messages WHERE message_status = 'new'`),
+        ]);
         pendingOrders = Number(orderRows[0]?.pending_orders || 0);
+        newMessages = Number(messageRows[0]?.new_messages || 0);
       }
 
       return ApiResponse.success(res, 'Navigation counts retrieved successfully', {
         total_products: Number(productRows[0]?.total_products || 0),
         pending_orders: pendingOrders,
         low_stock_count: Number(lowStockRows[0]?.low_stock_count || 0),
+        new_messages: newMessages,
       });
     } catch (err) {
       next(err);
+    }
+  }
+
+  /**
+   * List staff users (Admin & Data Encoder)
+   * GET /api/admin/users
+   */
+  static async getStaffUsers(req, res, next) {
+    try {
+      const pageNum = Math.max(1, parseInt(req.query.page, 10) || 1);
+      const limitNum = Math.min(100, Math.max(1, parseInt(req.query.limit, 10) || 20));
+      const offset = (pageNum - 1) * limitNum;
+
+      const conditions = [`r.name IN ('Admin', 'Data Encoder')`];
+      const params = [];
+
+      if (req.query.search && req.query.search.trim()) {
+        const s = `%${req.query.search.trim()}%`;
+        conditions.push(
+          '(u.first_name LIKE ? OR u.last_name LIKE ? OR u.email LIKE ? OR u.phone LIKE ?)'
+        );
+        params.push(s, s, s, s);
+      }
+
+      if (req.query.role === 'admin') {
+        conditions.push(`r.name = 'Admin'`);
+      } else if (req.query.role === 'data_encoder') {
+        conditions.push(`r.name = 'Data Encoder'`);
+      }
+
+      if (req.query.status === 'Active' || req.query.status === 'active') {
+        conditions.push('u.is_active = 1');
+      } else if (req.query.status === 'Inactive' || req.query.status === 'inactive') {
+        conditions.push('u.is_active = 0');
+      }
+
+      const whereClause = `WHERE ${conditions.join(' AND ')}`;
+
+      const sortMap = {
+        'date-desc': 'u.created_at DESC',
+        'date-asc': 'u.created_at ASC',
+        'name-asc': 'u.first_name ASC, u.last_name ASC',
+        'name-desc': 'u.first_name DESC, u.last_name DESC',
+        'login-desc': 'u.last_login_at DESC',
+      };
+      const orderBy = sortMap[req.query.sort_by] || 'u.created_at DESC';
+
+      const [[countRows], [rows]] = await Promise.all([
+        pool.execute(
+          `SELECT COUNT(DISTINCT u.id) AS total
+           FROM users u
+           INNER JOIN user_roles ur ON u.id = ur.user_id
+           INNER JOIN roles r ON ur.role_id = r.id
+           ${whereClause}`,
+          params
+        ),
+        pool.execute(
+          `SELECT
+             u.id,
+             u.first_name,
+             u.last_name,
+             u.email,
+             u.phone,
+             u.is_active,
+             u.last_login_at,
+             u.created_at,
+             u.updated_at,
+             MIN(r.name) AS role_name
+           FROM users u
+           INNER JOIN user_roles ur ON u.id = ur.user_id
+           INNER JOIN roles r ON ur.role_id = r.id
+           ${whereClause}
+           GROUP BY u.id
+           ORDER BY ${orderBy}
+           LIMIT ${limitNum} OFFSET ${offset}`,
+          params
+        ),
+      ]);
+
+      const total = Number(countRows[0]?.total || 0);
+      const total_pages = Math.max(1, Math.ceil(total / limitNum));
+
+      return ApiResponse.success(res, 'Staff users retrieved successfully', {
+        users: rows,
+        pagination: { total, page: pageNum, limit: limitNum, total_pages },
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
+   * Get single staff user details
+   * GET /api/admin/users/:userId
+   */
+  static async getStaffUserDetails(req, res, next) {
+    try {
+      const userId = parseInt(req.params.userId, 10);
+      if (!Number.isInteger(userId) || userId < 1) {
+        throw AppError.badRequest('Invalid user ID.');
+      }
+
+      const [rows] = await pool.execute(
+        `SELECT
+           u.id,
+           u.first_name,
+           u.last_name,
+           u.email,
+           u.phone,
+           u.is_active,
+           u.last_login_at,
+           u.created_at,
+           u.updated_at,
+           MIN(r.name) AS role_name
+         FROM users u
+         INNER JOIN user_roles ur ON u.id = ur.user_id
+         INNER JOIN roles r ON ur.role_id = r.id
+         WHERE u.id = ? AND r.name IN ('Admin', 'Data Encoder')
+         GROUP BY u.id
+         LIMIT 1`,
+        [userId]
+      );
+
+      if (rows.length === 0) {
+        throw AppError.notFound('Staff user not found.');
+      }
+
+      return ApiResponse.success(res, 'Staff user details retrieved successfully', {
+        user: rows[0],
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
+   * Create a new staff user (Admin or Data Encoder)
+   * POST /api/admin/users
+   */
+  static async createStaffUser(req, res, next) {
+    const conn = await pool.getConnection();
+    try {
+      const firstName = req.body.first_name ? String(req.body.first_name).trim() : '';
+      const lastName = req.body.last_name ? String(req.body.last_name).trim() : '';
+      const email = req.body.email ? String(req.body.email).trim().toLowerCase() : '';
+      const phone = req.body.phone ? String(req.body.phone).trim() : '';
+      const password = req.body.password ? String(req.body.password) : '';
+      const requestedRole =
+        req.body.role === 'admin' || req.body.role === 'Admin' ? 'Admin' : 'Data Encoder';
+      const isActive = req.body.is_active !== undefined ? (req.body.is_active ? 1 : 0) : 1;
+
+      if (!firstName || !lastName) {
+        throw AppError.badRequest('First name and last name are required.');
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        throw AppError.badRequest('Please provide a valid email address.');
+      }
+      if (!phone) {
+        throw AppError.badRequest('Phone number is required.');
+      }
+      if (password.length < 8) {
+        throw AppError.badRequest('Password must be at least 8 characters.');
+      }
+
+      const [existing] = await conn.query(
+        'SELECT id FROM users WHERE email = ? OR phone = ? LIMIT 1',
+        [email, phone]
+      );
+      if (existing.length > 0) {
+        throw AppError.conflict('A user with this email or phone already exists.');
+      }
+
+      const [[roleRow]] = await conn.query('SELECT id, name FROM roles WHERE name = ? LIMIT 1', [
+        requestedRole,
+      ]);
+      if (!roleRow) {
+        throw AppError.badRequest(`Role "${requestedRole}" does not exist.`);
+      }
+
+      const passwordHash = await bcrypt.hash(password, parseInt(process.env.BCRYPT_ROUNDS, 10) || 12);
+
+      await conn.beginTransaction();
+      const [insertRes] = await conn.query(
+        `INSERT INTO users (first_name, last_name, email, phone, password_hash, is_active)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        [firstName, lastName, email, phone, passwordHash, isActive]
+      );
+      const newUserId = insertRes.insertId;
+
+      await conn.query('INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)', [
+        newUserId,
+        roleRow.id,
+      ]);
+
+      await conn.query(
+        `INSERT INTO audit_logs (user_id, action, entity_type, entity_id, description, new_values, ip_address)
+         VALUES (?, 'create', 'user', ?, ?, ?, ?)`,
+        [
+          req.user.id,
+          newUserId,
+          `Created ${roleRow.name} staff account (${email})`,
+          JSON.stringify({ email, role: roleRow.name, is_active: Boolean(isActive) }),
+          req.ip || '127.0.0.1',
+        ]
+      );
+
+      await conn.commit();
+
+      return ApiResponse.created(res, 'Staff user created successfully', {
+        user: {
+          id: newUserId,
+          first_name: firstName,
+          last_name: lastName,
+          email,
+          phone,
+          is_active: isActive,
+          role_name: roleRow.name,
+          last_login_at: null,
+          created_at: new Date().toISOString(),
+        },
+      });
+    } catch (err) {
+      await conn.rollback();
+      next(err);
+    } finally {
+      conn.release();
+    }
+  }
+
+  /**
+   * Update staff user profile, status, or role
+   * PATCH /api/admin/users/:userId
+   */
+  static async updateStaffUser(req, res, next) {
+    const conn = await pool.getConnection();
+    try {
+      const userId = parseInt(req.params.userId, 10);
+      if (!Number.isInteger(userId) || userId < 1) {
+        throw AppError.badRequest('Invalid user ID.');
+      }
+
+      const [rows] = await conn.query(
+        `SELECT u.id, u.first_name, u.last_name, u.email, u.phone, u.is_active, MIN(r.name) AS role_name
+         FROM users u
+         INNER JOIN user_roles ur ON u.id = ur.user_id
+         INNER JOIN roles r ON ur.role_id = r.id
+         WHERE u.id = ? AND r.name IN ('Admin', 'Data Encoder')
+         GROUP BY u.id
+         LIMIT 1`,
+        [userId]
+      );
+
+      if (rows.length === 0) {
+        throw AppError.notFound('Staff user not found.');
+      }
+
+      const current = rows[0];
+      const nextFirstName =
+        req.body.first_name !== undefined ? String(req.body.first_name).trim() : current.first_name;
+      const nextLastName =
+        req.body.last_name !== undefined ? String(req.body.last_name).trim() : current.last_name;
+      const nextPhone = req.body.phone !== undefined ? String(req.body.phone).trim() : current.phone;
+      const nextActive =
+        req.body.is_active !== undefined ? (req.body.is_active ? 1 : 0) : current.is_active;
+
+      let nextRoleName = current.role_name;
+      if (req.body.role !== undefined) {
+        nextRoleName =
+          req.body.role === 'admin' || req.body.role === 'Admin' ? 'Admin' : 'Data Encoder';
+      }
+
+      if (userId === req.user.id && (!nextActive || nextRoleName !== 'Admin')) {
+        throw AppError.badRequest('You cannot deactivate or demote your own active Admin account.');
+      }
+
+      await conn.beginTransaction();
+
+      await conn.query(
+        `UPDATE users SET first_name = ?, last_name = ?, phone = ?, is_active = ?, updated_at = NOW() WHERE id = ?`,
+        [nextFirstName, nextLastName, nextPhone, nextActive, userId]
+      );
+
+      if (nextRoleName !== current.role_name) {
+        const [[roleRow]] = await conn.query('SELECT id FROM roles WHERE name = ? LIMIT 1', [
+          nextRoleName,
+        ]);
+        if (!roleRow) {
+          throw AppError.badRequest(`Role "${nextRoleName}" does not exist.`);
+        }
+        await conn.query(
+          `DELETE ur FROM user_roles ur
+           INNER JOIN roles r ON ur.role_id = r.id
+           WHERE ur.user_id = ? AND r.name IN ('Admin', 'Data Encoder')`,
+          [userId]
+        );
+        await conn.query('INSERT INTO user_roles (user_id, role_id) VALUES (?, ?)', [
+          userId,
+          roleRow.id,
+        ]);
+      }
+
+      await conn.query(
+        `INSERT INTO audit_logs (user_id, action, entity_type, entity_id, description, old_values, new_values, ip_address)
+         VALUES (?, 'update', 'user', ?, ?, ?, ?, ?)`,
+        [
+          req.user.id,
+          userId,
+          `Updated staff account (${current.email})`,
+          JSON.stringify({
+            first_name: current.first_name,
+            last_name: current.last_name,
+            phone: current.phone,
+            is_active: Boolean(current.is_active),
+            role: current.role_name,
+          }),
+          JSON.stringify({
+            first_name: nextFirstName,
+            last_name: nextLastName,
+            phone: nextPhone,
+            is_active: Boolean(nextActive),
+            role: nextRoleName,
+          }),
+          req.ip || '127.0.0.1',
+        ]
+      );
+
+      await conn.commit();
+
+      return ApiResponse.success(res, 'Staff user updated successfully', {
+        user: {
+          id: userId,
+          first_name: nextFirstName,
+          last_name: nextLastName,
+          email: current.email,
+          phone: nextPhone,
+          is_active: nextActive,
+          role_name: nextRoleName,
+        },
+      });
+    } catch (err) {
+      await conn.rollback();
+      next(err);
+    } finally {
+      conn.release();
     }
   }
 }

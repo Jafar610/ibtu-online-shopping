@@ -79,6 +79,9 @@ export default function AdminSidebar({ isCollapsed = false, onCloseMobile }) {
     if (item.id === 'inventory') {
       return navCounts.low_stock_count > 0 ? `${navCounts.low_stock_count} Low` : null
     }
+    if (item.id === 'messages') {
+      return navCounts.new_messages > 0 ? String(navCounts.new_messages) : null
+    }
     return item.badge || null
   }
 

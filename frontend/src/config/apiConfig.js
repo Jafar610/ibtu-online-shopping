@@ -168,6 +168,9 @@ export const API_ENDPOINTS = {
     DETAILS: (id) => `/admin/contact-messages/${id}`,
     UPDATE: (id) => `/admin/contact-messages/${id}`,
   },
+  CONTACT_MESSAGES: {
+    CREATE: '/contact-messages',
+  },
   ADMIN_DASHBOARD: {
     METRICS: '/admin/dashboard',
     NAV_COUNTS: '/admin/nav-counts',
@@ -180,6 +183,12 @@ export const API_ENDPOINTS = {
   },
   ADMIN_NOTIFICATIONS: {
     LIST: '/admin/notifications',
+  },
+  ADMIN_USERS: {
+    LIST: '/admin/users',
+    CREATE: '/admin/users',
+    DETAILS: (id) => `/admin/users/${id}`,
+    UPDATE: (id) => `/admin/users/${id}`,
   },
   ADMIN_ROLES: {
     LIST: '/admin/roles',
