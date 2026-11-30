@@ -139,16 +139,17 @@ export default function AdminRoleDetailsPage() {
 
         <AdminPageHeader
           title={`${role.name} Role Policies`}
-          subtitle={`Read-only inspection of backend permissions for the ${role.roleKey} role.`}
-        >
-          <Link
-            to="/admin/roles"
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            Back to Roles
-          </Link>
-        </AdminPageHeader>
+          description={`Read-only inspection of backend permissions for the ${role.roleKey} role.`}
+          action={
+            <Link
+              to="/admin/roles"
+              className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-gray-700 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-colors"
+            >
+              <ChevronLeft className="w-4 h-4" />
+              Back to Roles
+            </Link>
+          }
+        />
 
         <div className="bg-white rounded-2xl border border-gray-200 shadow-xs p-6 space-y-4">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

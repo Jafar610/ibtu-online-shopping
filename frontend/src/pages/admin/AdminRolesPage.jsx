@@ -40,7 +40,7 @@ export default function AdminRolesPage() {
 
         <AdminPageHeader
           title="Role-Based Access Control (RBAC)"
-          subtitle="Inspect system roles, assigned user counts, and backend-enforced permission matrices."
+          description="Inspect system roles, assigned user counts, and backend-enforced permission matrices."
         />
 
         {error && (
@@ -106,7 +106,7 @@ export default function AdminRolesPage() {
           <div className="space-y-1">
             <strong className="font-bold block">Backend Read-Only RBAC Inspection</strong>
             <p className="text-blue-800">
-              Roles and permissions are loaded live from the backend (`GET /api/admin/roles`). Role creation and permission mutation endpoints are not exposed by the backend, so policy editing is disabled to preserve security boundaries.
+              Roles and permissions are loaded live from the backend (<code className="font-mono">GET /api/admin/roles</code>). Role creation and permission mutation endpoints are not exposed by the backend, so policy editing is disabled to preserve security boundaries.
             </p>
           </div>
         </div>
