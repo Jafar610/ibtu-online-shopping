@@ -177,6 +177,7 @@ export const API_ENDPOINTS = {
   },
   ADMIN_REPORTS: {
     SALES_TRENDS: '/admin/reports/sales-trends',
+    OVERVIEW: '/admin/reports/overview',
   },
   ADMIN_AUDIT_LOGS: {
     LIST: '/admin/audit-logs',

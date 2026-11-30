@@ -53,6 +53,25 @@ export const adminReportApi = {
     return res.data || { months, summary: {}, series: [] }
   },
 
+  async getReportsOverview(dateRange = 'all') {
+    const res = await apiClient.get(API_ENDPOINTS.ADMIN_REPORTS.OVERVIEW, {
+      params: { date_range: dateRange },
+    })
+    return (
+      res.data || {
+        date_range: dateRange,
+        top_products: [],
+        inventory_valuation: {
+          total_skus: 0,
+          total_units: 0,
+          out_of_stock_skus: 0,
+          low_stock_skus: 0,
+          total_valuation_etb: 0,
+        },
+      }
+    )
+  },
+
   async getAvailableReportSummary(dateRange = 'all') {
     const orderParams = { page: 1, limit: 100 }
     if (dateRange !== 'all') orderParams.date_range = dateRange

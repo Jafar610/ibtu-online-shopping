@@ -773,6 +773,85 @@ class AdminController {
       conn.release();
     }
   }
+
+  /**
+   * Get top-selling products and inventory valuation report
+   * GET /api/admin/reports/overview?date_range=all
+   * Requires: requireRole('Admin')
+   */
+  static async getReportsOverview(req, res, next) {
+    try {
+      const dateRange = String(req.query.date_range || 'all');
+      const dateConditions = [`o.order_status NOT IN ('cancelled', 'refunded')`];
+      const dateParams = [];
+
+      if (dateRange === 'last30') {
+        dateConditions.push('COALESCE(o.placed_at, o.created_at) >= DATE_SUB(NOW(), INTERVAL 30 DAY)');
+      } else if (dateRange === 'last90') {
+        dateConditions.push('COALESCE(o.placed_at, o.created_at) >= DATE_SUB(NOW(), INTERVAL 90 DAY)');
+      } else if (/^\d{4}$/.test(dateRange)) {
+        dateConditions.push('YEAR(COALESCE(o.placed_at, o.created_at)) = ?');
+        dateParams.push(parseInt(dateRange, 10));
+      }
+
+      const whereOrder = `WHERE ${dateConditions.join(' AND ')}`;
+
+      const [[topProductsRows], [inventoryRows]] = await Promise.all([
+        pool.execute(
+          `SELECT
+             oi.product_id,
+             oi.product_name,
+             oi.sku,
+             SUM(oi.quantity) AS units_sold,
+             COALESCE(SUM(CASE WHEN o.payment_status = 'paid' THEN oi.total_price ELSE 0 END), 0) AS paid_revenue,
+             COALESCE(SUM(oi.total_price), 0) AS gross_revenue,
+             COUNT(DISTINCT o.id) AS order_count
+           FROM order_items oi
+           INNER JOIN orders o ON oi.order_id = o.id
+           ${whereOrder}
+           GROUP BY oi.product_id, oi.product_name, oi.sku
+           ORDER BY units_sold DESC, gross_revenue DESC
+           LIMIT 10`,
+          dateParams
+        ),
+        pool.execute(
+          `SELECT
+             COUNT(*) AS total_skus,
+             COALESCE(SUM(pv.stock_quantity), 0) AS total_units,
+             SUM(CASE WHEN pv.stock_quantity <= 0 THEN 1 ELSE 0 END) AS out_of_stock_skus,
+             SUM(CASE WHEN pv.stock_quantity > 0 AND pv.stock_quantity <= pv.low_stock_threshold THEN 1 ELSE 0 END) AS low_stock_skus,
+             COALESCE(SUM(pv.stock_quantity * COALESCE(pv.sale_price, pv.price)), 0) AS total_valuation_etb
+           FROM product_variants pv
+           INNER JOIN products p ON pv.product_id = p.id
+           WHERE pv.is_active = 1 AND p.status != 'archived'`
+        ),
+      ]);
+
+      const inv = inventoryRows[0] || {};
+
+      return ApiResponse.success(res, 'Reports overview retrieved successfully', {
+        date_range: dateRange,
+        top_products: topProductsRows.map((r) => ({
+          product_id: r.product_id,
+          product_name: r.product_name,
+          sku: r.sku,
+          units_sold: Number(r.units_sold || 0),
+          paid_revenue: Number(r.paid_revenue || 0),
+          gross_revenue: Number(r.gross_revenue || 0),
+          order_count: Number(r.order_count || 0),
+        })),
+        inventory_valuation: {
+          total_skus: Number(inv.total_skus || 0),
+          total_units: Number(inv.total_units || 0),
+          out_of_stock_skus: Number(inv.out_of_stock_skus || 0),
+          low_stock_skus: Number(inv.low_stock_skus || 0),
+          total_valuation_etb: Number(inv.total_valuation_etb || 0),
+        },
+      });
+    } catch (err) {
+      next(err);
+    }
+  }
 }
 
 module.exports = AdminController;

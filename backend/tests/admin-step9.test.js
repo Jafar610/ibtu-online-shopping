@@ -253,6 +253,22 @@ async function runTests() {
         Array.isArray(usersAdmin.body.data.users) &&
         typeof usersAdmin.body.data.pagination?.total === 'number'
     );
+
+    // 9. Admin Reports Overview Endpoint
+    console.log('\n[9] Admin Reports Overview Endpoint');
+    const repUnauth = await request('GET', '/api/admin/reports/overview');
+    check('Unauthenticated /admin/reports/overview returns 401', repUnauth.status === 401);
+
+    const repEnc = await request('GET', '/api/admin/reports/overview', null, encoderToken);
+    check('Data Encoder /admin/reports/overview returns 403', repEnc.status === 403);
+
+    const repAdmin = await request('GET', '/api/admin/reports/overview?date_range=all', null, adminToken);
+    check(
+      'Admin /admin/reports/overview returns 200 with top_products and inventory_valuation',
+      repAdmin.status === 200 &&
+        Array.isArray(repAdmin.body.data.top_products) &&
+        typeof repAdmin.body.data.inventory_valuation?.total_valuation_etb === 'number'
+    );
   } catch (err) {
     console.error('Fatal test error:', err);
     failed++;
