@@ -8,6 +8,7 @@
 
 const express = require('express');
 const CatalogController = require('../controllers/catalog.controller');
+const { authenticate } = require('../middleware/auth.middleware');
 const {
   validateCatalogFilter,
   validateProductIdentifier,
@@ -50,6 +51,12 @@ router.get(
   validateRelatedParam,
   CatalogController.getRelatedProducts
 );
+
+// GET /api/catalog/products/:id/reviews - Approved reviews for product
+router.get('/products/:id/reviews', CatalogController.getProductReviews);
+
+// POST /api/catalog/products/:id/reviews - Submit a product review (authenticated)
+router.post('/products/:id/reviews', authenticate, CatalogController.createProductReview);
 
 // GET /api/catalog/products - List products with search, filter, sort, pagination
 router.get(

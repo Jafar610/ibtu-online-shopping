@@ -189,6 +189,32 @@ export const productApi = {
     }
   },
 
+  /**
+   * Public: Get approved reviews for a product
+   * GET /api/catalog/products/:id/reviews
+   */
+  async getProductReviews(productId) {
+    try {
+      const response = await apiClient.get(API_ENDPOINTS.CATALOG.REVIEWS(productId))
+      return response?.data?.reviews || []
+    } catch (err) {
+      throw handleApiError(err)
+    }
+  },
+
+  /**
+   * Authenticated: Submit a product review (queued as pending for Admin moderation)
+   * POST /api/catalog/products/:id/reviews
+   */
+  async submitProductReview(productId, payload) {
+    try {
+      const response = await apiClient.post(API_ENDPOINTS.CATALOG.REVIEWS(productId), payload)
+      return response?.data?.review || null
+    } catch (err) {
+      throw handleApiError(err)
+    }
+  },
+
   // ─── Admin Product Management Endpoints ─────────────────────────────────────
 
   /**

@@ -1,7 +1,9 @@
-import { useState } from 'react'
-import { Star, PenLine, ChevronDown, X } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import { Star, PenLine, ChevronDown, X, Loader2 } from 'lucide-react'
 import ReviewCard from './ReviewCard'
-import { getReviewsForProduct } from '../../data/reviews'
+import { productApi } from '../../services/api/productApi'
+import { useAuth } from '../../context/AuthContext'
 
 function RatingBar({ stars, count, total }) {
   const pct = total > 0 ? Math.round((count / total) * 100) : 0
@@ -20,17 +22,33 @@ function RatingBar({ stars, count, total }) {
   )
 }
 
-function WriteReviewModal({ onClose }) {
+function WriteReviewModal({ productId, onClose }) {
+  const { isAuthenticated } = useAuth()
   const [rating, setRating] = useState(0)
   const [hovered, setHovered] = useState(0)
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [submitted, setSubmitted] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState('')
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (rating === 0 || !body.trim()) return
-    setSubmitted(true)
+    setSubmitting(true)
+    setError('')
+    try {
+      await productApi.submitProductReview(productId, {
+        rating,
+        title: title.trim() || null,
+        review: body.trim(),
+      })
+      setSubmitted(true)
+    } catch (err) {
+      setError(err?.message || 'Failed to submit review. Please sign in and try again.')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -111,16 +129,32 @@ function WriteReviewModal({ onClose }) {
               />
             </div>
 
-            <p className="text-[10px] text-gray-400">
-              * Sign-in required to submit a review. Your review will be verified before publishing.
-            </p>
+            {error && (
+              <p className="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl p-2.5">
+                {error}
+              </p>
+            )}
+
+            {!isAuthenticated ? (
+              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center justify-between gap-2">
+                <span>Please sign in to submit a review.</span>
+                <Link to="/login" className="font-bold text-[#103321] underline shrink-0">
+                  Sign In
+                </Link>
+              </div>
+            ) : (
+              <p className="text-[10px] text-gray-400">
+                Your review will be submitted for moderation before appearing publicly.
+              </p>
+            )}
 
             <button
               type="submit"
-              disabled={rating === 0 || !body.trim()}
-              className="w-full py-3 rounded-xl bg-[#95C623] text-[#103321] font-bold text-sm hover:bg-[#82ad1e] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              disabled={!isAuthenticated || submitting || rating === 0 || !body.trim()}
+              className="w-full py-3 rounded-xl bg-[#95C623] text-[#103321] font-bold text-sm hover:bg-[#82ad1e] transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
-              Submit Review
+              {submitting && <Loader2 className="w-4 h-4 animate-spin" />}
+              <span>{submitting ? 'Submitting…' : 'Submit Review'}</span>
             </button>
           </form>
         )}
@@ -140,8 +174,24 @@ export default function ProductReviews({ product }) {
   const [sortBy, setSortBy] = useState('recent')
   const [isWriteOpen, setIsWriteOpen] = useState(false)
   const [showAll, setShowAll] = useState(false)
+  const [allReviews, setAllReviews] = useState([])
 
-  const allReviews = getReviewsForProduct(product.id)
+  useEffect(() => {
+    if (!product?.id) return
+    let active = true
+    const timer = setTimeout(async () => {
+      try {
+        const list = await productApi.getProductReviews(product.id)
+        if (active) setAllReviews(list)
+      } catch {
+        if (active) setAllReviews([])
+      }
+    }, 0)
+    return () => {
+      active = false
+      clearTimeout(timer)
+    }
+  }, [product?.id])
 
   const sorted = [...allReviews].sort((a, b) => {
     if (sortBy === 'helpful') return b.helpful - a.helpful
@@ -244,7 +294,7 @@ export default function ProductReviews({ product }) {
       )}
 
       {isWriteOpen && (
-        <WriteReviewModal onClose={() => setIsWriteOpen(false)} />
+        <WriteReviewModal productId={product.id} onClose={() => setIsWriteOpen(false)} />
       )}
     </section>
   )

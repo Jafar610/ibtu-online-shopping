@@ -51,6 +51,7 @@ export const API_ENDPOINTS = {
     PRODUCTS: '/catalog/products',
     FEATURED: '/catalog/products/featured',
     RELATED: (id) => `/catalog/products/${id}/related`,
+    REVIEWS: (id) => `/catalog/products/${id}/reviews`,
     PRODUCT_DETAILS: (slugOrId) => `/catalog/products/${slugOrId}`,
     CATEGORIES: '/catalog/categories',
     CATEGORY_PRODUCTS: (slug) => `/catalog/categories/${slug}/products`,
