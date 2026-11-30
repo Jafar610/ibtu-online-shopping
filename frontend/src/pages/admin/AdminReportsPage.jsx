@@ -77,6 +77,34 @@ export default function AdminReportsPage() {
   }
 
   const topProducts = overviewData?.top_products || []
+  const customers = useMemo(() => reportData?.customers || [], [reportData])
+  const coupons = useMemo(() => reportData?.coupons || [], [reportData])
+
+  const customerCohorts = useMemo(() => {
+    const active = customers.filter((c) => c.isActive).length
+    const repeat = customers.filter((c) => c.orderCount >= 2).length
+    const firstTime = customers.filter((c) => c.orderCount === 1).length
+    const zeroOrders = customers.filter((c) => c.orderCount === 0).length
+    const totalSpend = customers.reduce((s, c) => s + (Number(c.totalSpending) || 0), 0)
+    const sorted = [...customers].sort(
+      (a, b) => (Number(b.totalSpending) || 0) - (Number(a.totalSpending) || 0) || b.orderCount - a.orderCount
+    )
+    return { active, repeat, firstTime, zeroOrders, totalSpend, topList: sorted.slice(0, 15) }
+  }, [customers])
+
+  const couponStats = useMemo(() => {
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    const active = coupons.filter(
+      (c) => c.isActive && (!c.expirationDate || new Date(c.expirationDate) >= today)
+    ).length
+    const expired = coupons.filter(
+      (c) => c.expirationDate && new Date(c.expirationDate) < today
+    ).length
+    const redemptions = coupons.reduce((s, c) => s + (Number(c.usageCount) || 0), 0)
+    return { active, expired, redemptions }
+  }, [coupons])
+
   const inventoryVal = overviewData?.inventory_valuation || {
     total_skus: 0,
     total_units: 0,
@@ -156,7 +184,7 @@ export default function AdminReportsPage() {
           </div>
         ) : (
           <div className="space-y-6">
-            {(activeTab === 'overview' || activeTab === 'customers' || activeTab === 'coupons') && (
+            {activeTab === 'overview' && (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 <ReportMetricCard
                   title="Successful Paid Revenue"
@@ -200,6 +228,208 @@ export default function AdminReportsPage() {
                   subtitle="Configured in backend"
                   color="rose"
                 />
+              </div>
+            )}
+
+            {activeTab === 'customers' && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <ReportMetricCard
+                    title="Total Customers"
+                    value={summary.totalCustomers.toLocaleString()}
+                    icon={Users}
+                    subtitle={`${customerCohorts.active} active accounts`}
+                    color="indigo"
+                  />
+                  <ReportMetricCard
+                    title="Repeat Buyers (2+ Orders)"
+                    value={customerCohorts.repeat.toLocaleString()}
+                    icon={TrendingUp}
+                    subtitle={`${customerCohorts.firstTime} first-time buyers`}
+                    color="emerald"
+                  />
+                  <ReportMetricCard
+                    title="Registered (No Orders Yet)"
+                    value={customerCohorts.zeroOrders.toLocaleString()}
+                    icon={ShoppingBag}
+                    subtitle="Awaiting first purchase"
+                    color="amber"
+                  />
+                  <ReportMetricCard
+                    title="Cohort Lifetime Spend"
+                    value={`${customerCohorts.totalSpend.toLocaleString()} ETB`}
+                    icon={Coins}
+                    subtitle="Across sampled customers"
+                    color="purple"
+                  />
+                </div>
+
+                <div className="bg-white rounded-2xl border border-gray-200 shadow-xs p-5 space-y-4">
+                  <div className="flex items-center gap-2">
+                    <Users className="w-4 h-4 text-[#103321]" />
+                    <h3 className="font-serif font-bold text-base text-[#103321]">
+                      Customer Cohorts Breakdown
+                    </h3>
+                  </div>
+
+                  {customerCohorts.topList.length === 0 ? (
+                    <p className="text-xs text-gray-500 py-4">No registered customers found.</p>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead>
+                          <tr className="border-b border-gray-100 text-gray-500 uppercase text-[11px]">
+                            <th className="py-2.5 px-3">Customer</th>
+                            <th className="py-2.5 px-3">Cohort Segment</th>
+                            <th className="py-2.5 px-3">Orders</th>
+                            <th className="py-2.5 px-3">Status</th>
+                            <th className="py-2.5 px-3 text-right">Total Spend (ETB)</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100">
+                          {customerCohorts.topList.map((c) => {
+                            const segment =
+                              c.orderCount >= 2
+                                ? 'Repeat Buyer'
+                                : c.orderCount === 1
+                                ? 'First-Time Buyer'
+                                : 'Registered Only'
+                            return (
+                              <tr key={c.id}>
+                                <td className="py-2.5 px-3">
+                                  <span className="font-bold text-gray-900 block">{c.name}</span>
+                                  <span className="text-[10px] text-gray-400">{c.email}</span>
+                                </td>
+                                <td className="py-2.5 px-3">
+                                  <span
+                                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                      c.orderCount >= 2
+                                        ? 'bg-emerald-50 text-emerald-700'
+                                        : c.orderCount === 1
+                                        ? 'bg-blue-50 text-blue-700'
+                                        : 'bg-gray-100 text-gray-600'
+                                    }`}
+                                  >
+                                    {segment}
+                                  </span>
+                                </td>
+                                <td className="py-2.5 px-3 font-semibold text-gray-700">
+                                  {c.orderCount}
+                                </td>
+                                <td className="py-2.5 px-3 capitalize text-gray-600">{c.status}</td>
+                                <td className="py-2.5 px-3 text-right font-bold text-[#103321]">
+                                  {Number(c.totalSpending || 0).toLocaleString()} ETB
+                                </td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {activeTab === 'coupons' && (
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                  <ReportMetricCard
+                    title="Total Coupons"
+                    value={summary.totalCoupons.toLocaleString()}
+                    icon={Tag}
+                    subtitle="Configured promo codes"
+                    color="indigo"
+                  />
+                  <ReportMetricCard
+                    title="Active Coupons"
+                    value={couponStats.active.toLocaleString()}
+                    icon={TrendingUp}
+                    subtitle="Currently redeemable"
+                    color="emerald"
+                  />
+                  <ReportMetricCard
+                    title="Total Redemptions"
+                    value={couponStats.redemptions.toLocaleString()}
+                    icon={Coins}
+                    subtitle="Total uses recorded"
+                    color="blue"
+                  />
+                  <ReportMetricCard
+                    title="Expired Coupons"
+                    value={couponStats.expired.toLocaleString()}
+                    icon={AlertTriangle}
+                    subtitle="Past validity window"
+                    color="amber"
+                  />
+                </div>
+
+                <div className="bg-white rounded-2xl border border-gray-200 shadow-xs p-5 space-y-4">
+                  <div className="flex items-center gap-2">
+                    <Tag className="w-4 h-4 text-[#103321]" />
+                    <h3 className="font-serif font-bold text-base text-[#103321]">
+                      Coupons &amp; Vouchers Performance
+                    </h3>
+                  </div>
+
+                  {coupons.length === 0 ? (
+                    <p className="text-xs text-gray-500 py-4">No promotional coupons found.</p>
+                  ) : (
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-left text-xs">
+                        <thead>
+                          <tr className="border-b border-gray-100 text-gray-500 uppercase text-[11px]">
+                            <th className="py-2.5 px-3">Code</th>
+                            <th className="py-2.5 px-3">Discount</th>
+                            <th className="py-2.5 px-3">Min Order</th>
+                            <th className="py-2.5 px-3">Redemptions</th>
+                            <th className="py-2.5 px-3">Expires</th>
+                            <th className="py-2.5 px-3 text-right">Status</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-gray-100">
+                          {coupons.map((c) => (
+                            <tr key={c.id}>
+                              <td className="py-2.5 px-3">
+                                <span className="font-mono font-bold text-[#103321] block">
+                                  {c.code}
+                                </span>
+                                {c.description && (
+                                  <span className="text-[10px] text-gray-400 line-clamp-1">
+                                    {c.description}
+                                  </span>
+                                )}
+                              </td>
+                              <td className="py-2.5 px-3 font-bold text-gray-800">
+                                {c.type === 'percent' ? `${c.value}%` : `${c.value.toLocaleString()} ETB`}
+                              </td>
+                              <td className="py-2.5 px-3 text-gray-600">
+                                {c.minOrderAmount > 0 ? `${c.minOrderAmount.toLocaleString()} ETB` : 'None'}
+                              </td>
+                              <td className="py-2.5 px-3 font-semibold text-gray-700">
+                                {c.usageCount} {c.usageLimit ? `/ ${c.usageLimit}` : ''}
+                              </td>
+                              <td className="py-2.5 px-3 text-gray-600">
+                                {c.expirationDate || 'No expiry'}
+                              </td>
+                              <td className="py-2.5 px-3 text-right">
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                    c.isActive
+                                      ? 'bg-emerald-50 text-emerald-700'
+                                      : 'bg-gray-100 text-gray-600'
+                                  }`}
+                                >
+                                  {c.isActive ? 'Active' : 'Inactive'}
+                                </span>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 

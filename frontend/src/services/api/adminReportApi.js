@@ -79,12 +79,13 @@ export const adminReportApi = {
     const [ordersData, paymentsData, customersData, couponsData] = await Promise.all([
       adminOrderApi.getOrders(orderParams),
       adminPaymentApi.getAllPayments({ page: 1, limit: 100 }),
-      adminCustomerApi.getCustomers({ page: 1, limit: 1 }),
+      adminCustomerApi.getCustomers({ page: 1, limit: 100 }),
       adminCouponApi.getCoupons({ page: 1, limit: 100 }),
     ])
 
     const orders = ordersData.orders || []
     const payments = paymentsData.payments || []
+    const customers = customersData.customers || []
     const coupons = couponsData.coupons || []
 
     // Only count paid, non-cancelled orders for successful revenue (ETB)
@@ -123,6 +124,7 @@ export const adminReportApi = {
       },
       orders,
       payments,
+      customers,
       coupons,
     }
   },
