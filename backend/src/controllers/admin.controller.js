@@ -11,6 +11,7 @@ const { pool } = require('../config/database');
 const ApiResponse = require('../utils/api-response');
 const AppError = require('../utils/app-error');
 const PermissionService = require('../services/permission.service');
+const StoreSettings = require('../config/store-settings');
 
 class AdminController {
   /**
@@ -848,6 +849,47 @@ class AdminController {
           total_valuation_etb: Number(inv.total_valuation_etb || 0),
         },
       });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
+   * Get persistent store settings
+   * GET /api/admin/settings
+   * Requires: requireRole('Admin')
+   */
+  static async getStoreSettings(req, res, next) {
+    try {
+      const settings = StoreSettings.getAll();
+      return ApiResponse.success(res, 'Store settings retrieved successfully', { settings });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
+   * Update persistent store settings
+   * PUT /api/admin/settings
+   * Requires: requireRole('Admin')
+   */
+  static async updateStoreSettings(req, res, next) {
+    try {
+      const previous = StoreSettings.getAll();
+      const updated = StoreSettings.update(req.body || {});
+
+      await pool.execute(
+        `INSERT INTO audit_logs (user_id, action, entity_type, entity_id, description, old_values, new_values, ip_address)
+         VALUES (?, 'update', 'settings', NULL, 'Updated store settings configuration', ?, ?, ?)`,
+        [
+          req.user.id,
+          JSON.stringify(previous),
+          JSON.stringify(updated),
+          req.ip || '127.0.0.1',
+        ]
+      );
+
+      return ApiResponse.success(res, 'Store settings updated successfully', { settings: updated });
     } catch (err) {
       next(err);
     }

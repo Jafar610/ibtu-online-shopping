@@ -1,0 +1,26 @@
+{
+  "general": {
+    "store_name": "IBTU Cultural Fashion",
+    "store_email": "support@ibtu.com",
+    "store_phone": "+251 11 000 0000",
+    "address": "Bole, Addis Ababa, Ethiopia",
+    "currency": "ETB",
+    "timezone": "Africa/Addis_Ababa"
+  },
+  "store": {
+    "tax_rate_percent": 15,
+    "standard_shipping_fee": 150,
+    "free_shipping_threshold": 5000,
+    "low_stock_threshold": 5,
+    "allow_guest_cart": true,
+    "require_review_moderation": true
+  },
+  "notifications": {
+    "notify_new_order": true,
+    "notify_receipt_upload": true,
+    "notify_low_stock": true,
+    "notify_new_review": true,
+    "notify_contact_message": true
+  },
+  "updated_at": "2026-11-30T18:03:56.826Z"
+}

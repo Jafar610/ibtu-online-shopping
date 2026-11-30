@@ -191,6 +191,10 @@ export const API_ENDPOINTS = {
     DETAILS: (id) => `/admin/users/${id}`,
     UPDATE: (id) => `/admin/users/${id}`,
   },
+  ADMIN_SETTINGS: {
+    GET: '/admin/settings',
+    UPDATE: '/admin/settings',
+  },
   ADMIN_ROLES: {
     LIST: '/admin/roles',
   },

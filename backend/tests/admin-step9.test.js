@@ -269,6 +269,35 @@ async function runTests() {
         Array.isArray(repAdmin.body.data.top_products) &&
         typeof repAdmin.body.data.inventory_valuation?.total_valuation_etb === 'number'
     );
+
+    // 10. Admin Store Settings Endpoint
+    console.log('\n[10] Admin Store Settings Endpoint');
+    const setUnauth = await request('GET', '/api/admin/settings');
+    check('Unauthenticated /admin/settings returns 401', setUnauth.status === 401);
+
+    const setEnc = await request('GET', '/api/admin/settings', null, encoderToken);
+    check('Data Encoder /admin/settings returns 403', setEnc.status === 403);
+
+    const setGetAdmin = await request('GET', '/api/admin/settings', null, adminToken);
+    check(
+      'Admin GET /admin/settings returns 200 with general, store, notifications',
+      setGetAdmin.status === 200 &&
+        Boolean(setGetAdmin.body.data.settings?.general) &&
+        Boolean(setGetAdmin.body.data.settings?.store) &&
+        Boolean(setGetAdmin.body.data.settings?.notifications)
+    );
+
+    const setPutAdmin = await request(
+      'PUT',
+      '/api/admin/settings',
+      { general: { store_name: 'IBTU Cultural Fashion' } },
+      adminToken
+    );
+    check(
+      'Admin PUT /admin/settings returns 200 and persists settings',
+      setPutAdmin.status === 200 &&
+        setPutAdmin.body.data.settings?.general?.store_name === 'IBTU Cultural Fashion'
+    );
   } catch (err) {
     console.error('Fatal test error:', err);
     failed++;

@@ -24,6 +24,10 @@ router.get('/audit-logs', requireRole('Admin'), AdminController.getAuditLogs);
 router.get('/notifications', requireRole('Admin', 'Data Encoder'), AdminController.getNotifications);
 router.get('/nav-counts', requireRole('Admin', 'Data Encoder'), AdminController.getNavCounts);
 
+// Store settings (Admin only)
+router.get('/settings', requireRole('Admin'), AdminController.getStoreSettings);
+router.put('/settings', requireRole('Admin'), AdminController.updateStoreSettings);
+
 // Staff user management (Admin only)
 router.get('/users', requireRole('Admin'), AdminController.getStaffUsers);
 router.get('/users/:userId', requireRole('Admin'), AdminController.getStaffUserDetails);

@@ -44,10 +44,6 @@ export default function AdminLayout({ children }) {
             <span>•</span>
             <span className="font-serif">ሀበሻን ጥበብ የፋሽን መድረክ</span>
           </div>
-          <div className="hidden sm:flex items-center gap-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-            <span>Frontend Architecture (Milestone 5 - Step 7)</span>
-          </div>
         </footer>
       </div>
     </div>
