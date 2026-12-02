@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 
 const DEFAULT_ICONS = {
-  all: '🛍️',
+  all: '',
   'mens-collection': '👔',
   'womens-collection': '👗',
   'habesha-kemis': '🌿',
@@ -10,12 +10,12 @@ const DEFAULT_ICONS = {
 }
 
 const DEFAULT_CATEGORIES = [
-  { id: 'all', label: 'All Products', amharic: 'ሁሉም ምርቶች', icon: '🛍️' },
-  { id: 'mens-collection', label: "Men's Fashion", amharic: 'የወንዶች ልብስ', icon: '👔' },
-  { id: 'womens-collection', label: "Women's Fashion", amharic: 'የሴቶች ልብስ', icon: '👗' },
-  { id: 'habesha-kemis', label: 'Habesha Kemis', amharic: 'ሃበሻ ቀሚስ', icon: '🌿' },
-  { id: 'traditional-wear', label: 'Traditional Wear', amharic: 'ባህላዊ ልብስ', icon: '🎋' },
-  { id: 'accessories', label: 'Accessories', amharic: 'ጌጣጌጥ', icon: '💍' },
+  { id: 'all', label: 'All Products', amharic: 'ሁሉም ምርቶች'},
+  { id: 'mens-collection', label: "Men's Fashion", amharic: 'የወንዶች ልብስ' },
+  { id: 'womens-collection', label: "Women's Fashion", amharic: 'የሴቶች ልብስ' },
+  { id: 'habesha-kemis', label: 'Habesha Kemis', amharic: 'ሃበሻ ቀሚስ' },
+  { id: 'traditional-wear', label: 'Traditional Wear', amharic: 'ባህላዊ ልብስ'},
+  { id: 'accessories', label: 'Accessories', amharic: 'ጌጣጌጥ'},
 ]
 
 export default function CategoryNavigation({ selected, onChange, categories = null }) {
@@ -28,12 +28,12 @@ export default function CategoryNavigation({ selected, onChange, categories = nu
       id: cat.slug || String(cat.id),
       label: cat.name,
       amharic: cat.amharic_name || cat.amharicName || null,
-      icon: DEFAULT_ICONS[cat.slug] || '✨',
+      icon: DEFAULT_ICONS[cat.slug] || '',
       productCount: cat.product_count ?? cat.productCount,
     }))
 
     return [
-      { id: 'all', label: 'All Products', amharic: 'ሁሉም ምርቶች', icon: '🛍️' },
+      { id: 'all', label: 'All Products', amharic: 'ሁሉም ምርቶች' },
       ...dynamicItems,
     ]
   }, [categories])
