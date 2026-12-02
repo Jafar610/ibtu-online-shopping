@@ -47,7 +47,7 @@ export default function CustomerLayout({
 
       {/* 4. Main Body: Sidebar + Content */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 pb-16">
-        <div className="flex flex-col lg:flex-row gap-8 items-start">
+        <div className="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
           {/* Customer Left Sidebar */}
           <CustomerSidebar />
 
