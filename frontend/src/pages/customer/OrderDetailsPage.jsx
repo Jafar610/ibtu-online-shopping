@@ -84,9 +84,7 @@ export default function OrderDetailsPage() {
         title="Order Details"
         subtitle="Loading order details..."
         breadcrumbs={[
-          { label: 'Home', path: '/' },
-          { label: 'My Account', path: '/account' },
-          { label: 'My Orders', path: '/account/orders' },
+          { label: 'My Orders', to: '/account/orders' },
           { label: 'Loading...' },
         ]}
       >
@@ -105,9 +103,7 @@ export default function OrderDetailsPage() {
         title="Order Details"
         subtitle="View the full receipt and shipment details for this order."
         breadcrumbs={[
-          { label: 'Home', path: '/' },
-          { label: 'My Account', path: '/account' },
-          { label: 'My Orders', path: '/account/orders' },
+          { label: 'My Orders', to: '/account/orders' },
           { label: 'Order Not Found' },
         ]}
       >
@@ -150,7 +146,14 @@ export default function OrderDetailsPage() {
   )
 
   const paymentRecord = order.payments?.[0] || null
+  const paymentMethodLabel = (order.paymentMethod || '')
+    .replace(/_/g, ' ')
+    .replace(/\b\w/g, (c) => c.toUpperCase())
+  const isCancelledOrPaid =
+    ['cancelled', 'refunded'].includes((order.orderStatus || '').toLowerCase()) ||
+    (order.paymentStatus || '').toLowerCase() === 'paid'
   const isReceiptNeeded =
+    !isCancelledOrPaid &&
     order.paymentMethod !== 'cash_on_delivery' &&
     (!paymentRecord ||
       paymentRecord.verificationStatus === 'pending_upload' ||
@@ -162,9 +165,7 @@ export default function OrderDetailsPage() {
       title={`Order ${order.orderNumber}`}
       subtitle={`Placed on ${formattedDate}`}
       breadcrumbs={[
-        { label: 'Home', path: '/' },
-        { label: 'My Account', path: '/account' },
-        { label: 'My Orders', path: '/account/orders' },
+        { label: 'My Orders', to: '/account/orders' },
         { label: order.orderNumber },
       ]}
       action={
@@ -225,10 +226,10 @@ export default function OrderDetailsPage() {
               <p className="text-xs text-gray-500 mt-1 flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-gray-400" />
                 <span>{formattedDate}</span>
-                {order.paymentMethod && (
+                {paymentMethodLabel && (
                   <>
                     <span>•</span>
-                    <span className="font-medium text-gray-700">{order.paymentMethod}</span>
+                    <span className="font-medium text-gray-700">{paymentMethodLabel}</span>
                   </>
                 )}
               </p>
@@ -280,12 +281,19 @@ export default function OrderDetailsPage() {
               <div className="divide-y divide-gray-100">
                 {order.items?.map((item, idx) => (
                   <div key={idx} className="py-4 first:pt-0 last:pb-0 flex items-start gap-4">
-                    <div className="w-20 h-24 rounded-xl overflow-hidden bg-gray-100 border border-gray-200 shrink-0">
-                      <img
-                        src={item.image || item.imageUrl}
-                        alt={item.name || item.productName}
-                        className="w-full h-full object-cover"
-                      />
+                    <div className="w-20 h-24 rounded-xl overflow-hidden bg-gray-100 border border-gray-200 shrink-0 flex items-center justify-center">
+                      {item.image || item.imageUrl ? (
+                        <img
+                          src={item.image || item.imageUrl}
+                          alt={item.name || item.productName}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none'
+                          }}
+                        />
+                      ) : (
+                        <Package className="w-6 h-6 text-gray-300" />
+                      )}
                     </div>
 
                     <div className="flex-1 min-w-0 space-y-1">
@@ -462,7 +470,7 @@ export default function OrderDetailsPage() {
               <div className="space-y-2 text-xs">
                 <div className="flex items-center justify-between">
                   <span className="text-gray-500">Method</span>
-                  <span className="font-bold text-gray-800">{order.paymentMethod || 'Local Payment'}</span>
+                  <span className="font-bold text-gray-800">{paymentMethodLabel || 'Local Payment'}</span>
                 </div>
 
                 {order.paymentReference && (

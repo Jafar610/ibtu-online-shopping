@@ -60,9 +60,7 @@ export default function OrderTrackingPage() {
         title="Track Shipment"
         subtitle="Loading shipment tracking..."
         breadcrumbs={[
-          { label: 'Home', path: '/' },
-          { label: 'My Account', path: '/account' },
-          { label: 'My Orders', path: '/account/orders' },
+          { label: 'My Orders', to: '/account/orders' },
           { label: 'Tracking' },
         ]}
       >
@@ -81,9 +79,7 @@ export default function OrderTrackingPage() {
         title="Track Shipment"
         subtitle="Follow the step-by-step dispatch and courier journey of your order."
         breadcrumbs={[
-          { label: 'Home', path: '/' },
-          { label: 'My Account', path: '/account' },
-          { label: 'My Orders', path: '/account/orders' },
+          { label: 'My Orders', to: '/account/orders' },
           { label: 'Tracking Not Found' },
         ]}
       >
@@ -168,10 +164,8 @@ export default function OrderTrackingPage() {
       title={`Live Tracking: ${tracking.order_number || orderId}`}
       subtitle="Follow the real-time fulfillment and courier dispatch across Ethiopia."
       breadcrumbs={[
-        { label: 'Home', path: '/' },
-        { label: 'My Account', path: '/account' },
-        { label: 'My Orders', path: '/account/orders' },
-        { label: tracking.order_number || orderId, path: `/account/orders/${orderId}` },
+        { label: 'My Orders', to: '/account/orders' },
+        { label: tracking.order_number || orderId, to: `/account/orders/${orderId}` },
         { label: 'Tracking' },
       ]}
       action={

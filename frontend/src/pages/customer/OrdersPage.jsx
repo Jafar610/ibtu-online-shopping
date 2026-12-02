@@ -1,6 +1,6 @@
-import { useState, useEffect, useMemo } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { Search, Filter, ShoppingBag, ArrowUpDown, X, Package, Loader2, AlertCircle } from 'lucide-react'
+import { Search, ShoppingBag, ArrowUpDown, X, Package, Loader2, AlertCircle, RotateCcw } from 'lucide-react'
 import CustomerLayout from '../../components/customer/CustomerLayout'
 import OrderCard from '../../components/customer/OrderCard'
 import checkoutApi from '../../services/api/checkoutApi'
@@ -23,33 +23,22 @@ export default function OrdersPage() {
   const [searchQuery, setSearchQuery] = useState('')
   const [sortOrder, setSortOrder] = useState('newest') // 'newest' | 'oldest'
 
-  useEffect(() => {
-    let isMounted = true
+  const loadOrders = useCallback(async () => {
     setIsLoading(true)
     setError(null)
-
-    checkoutApi
-      .getCustomerOrders({ page: 1, limit: 50 })
-      .then((data) => {
-        if (isMounted) {
-          setOrders(data.orders || [])
-        }
-      })
-      .catch((err) => {
-        if (isMounted) {
-          setError(err.message || 'Failed to load your orders.')
-        }
-      })
-      .finally(() => {
-        if (isMounted) {
-          setIsLoading(false)
-        }
-      })
-
-    return () => {
-      isMounted = false
+    try {
+      const data = await checkoutApi.getCustomerOrders({ page: 1, limit: 50 })
+      setOrders(data.orders || [])
+    } catch (err) {
+      setError(err.message || 'Failed to load your orders.')
+    } finally {
+      setIsLoading(false)
     }
   }, [])
+
+  useEffect(() => {
+    loadOrders()
+  }, [loadOrders])
 
   // Filter and sort orders
   const filteredOrders = useMemo(() => {
@@ -92,11 +81,7 @@ export default function OrdersPage() {
       activeNav="orders"
       title="My Order History"
       subtitle="Track your shipments, review past Ethiopian artisan purchases, and manage orders."
-      breadcrumbs={[
-        { label: 'Home', path: '/' },
-        { label: 'My Account', path: '/account' },
-        { label: 'My Orders' },
-      ]}
+      breadcrumbs={[{ label: 'My Orders' }]}
       action={
         <Link
           to="/shop"
@@ -207,6 +192,14 @@ export default function OrdersPage() {
           <div className="p-8 bg-red-50 text-center rounded-2xl border border-red-200 text-xs text-red-700 space-y-3">
             <AlertCircle className="w-6 h-6 text-red-600 mx-auto" />
             <p>{error}</p>
+            <button
+              type="button"
+              onClick={loadOrders}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 text-white font-bold hover:bg-red-700 cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Retry</span>
+            </button>
           </div>
         ) : filteredOrders.length === 0 ? (
           <div className="p-12 text-center bg-white rounded-2xl border border-gray-100 shadow-xs space-y-4">

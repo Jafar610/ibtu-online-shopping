@@ -5,7 +5,6 @@ import {
   MapPin,
   Package,
   Heart,
-  ShoppingBag,
   LogOut,
   ChevronRight,
   Sparkles,
@@ -210,18 +209,6 @@ export default function CustomerSidebar({ onCloseMobile }) {
 
           {/* Footer Shortcuts */}
           <div className="pt-3 border-t border-gray-100 space-y-1">
-            <NavLink
-              to="/shop"
-              onClick={onCloseMobile}
-              className="flex items-center justify-between px-3.5 py-2.5 rounded-xl text-xs font-bold text-gray-600 hover:text-[#103321] hover:bg-[#95C623]/15 transition-colors group"
-            >
-              <div className="flex items-center gap-3">
-                <ShoppingBag className="w-4 h-4 text-[#103321]" />
-                <span>Explore Storefront</span>
-              </div>
-              <ChevronRight className="w-3.5 h-3.5 text-gray-400 group-hover:translate-x-0.5 transition-transform" />
-            </NavLink>
-
             <button
               type="button"
               onClick={handleLogout}
