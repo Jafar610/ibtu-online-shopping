@@ -89,10 +89,8 @@ export default function ShopPage() {
 
   // Keep selectedCategory synced if URL changes
   useEffect(() => {
-    if (urlCategory) {
-      setSelectedCategory(urlCategory)
-      setCurrentPage(1)
-    }
+    setSelectedCategory(urlCategory || 'all')
+    setCurrentPage(1)
   }, [urlCategory])
 
   // Load Categories once on mount

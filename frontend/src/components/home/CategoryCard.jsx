@@ -1,18 +1,28 @@
-import { ArrowUpRight } from 'lucide-react'
+import { useState } from 'react'
+import { ArrowUpRight, ShoppingBag } from 'lucide-react'
 
 export default function CategoryCard({ category, onClick }) {
+  const [imgError, setImgError] = useState(false)
+
   return (
     <div
       onClick={() => onClick(category.slug)}
-      className="group relative rounded-3xl overflow-hidden aspect-[4/5] sm:aspect-[3/4] cursor-pointer shadow-md hover:shadow-2xl transition-all duration-300 border border-gray-100"
+      className="group relative rounded-3xl overflow-hidden aspect-[4/5] sm:aspect-[3/4] cursor-pointer shadow-md hover:shadow-2xl transition-all duration-300 border border-gray-100 bg-[#103321]"
     >
       {/* Category Image */}
-      <img
-        src={category.image}
-        alt={category.name}
-        loading="lazy"
-        className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-110"
-      />
+      {category.image && !imgError ? (
+        <img
+          src={category.image}
+          alt={category.name}
+          loading="lazy"
+          onError={() => setImgError(true)}
+          className="w-full h-full object-cover object-center transition-transform duration-700 ease-out group-hover:scale-110"
+        />
+      ) : (
+        <div className="w-full h-full flex items-center justify-center bg-[#103321]/90 text-[#95C623]/40">
+          <ShoppingBag className="w-16 h-16" />
+        </div>
+      )}
 
       {/* Dark gradient overlay */}
       <div className="absolute inset-0 bg-gradient-to-t from-[#103321]/95 via-[#103321]/40 to-black/10 group-hover:from-[#103321] transition-all duration-300" />

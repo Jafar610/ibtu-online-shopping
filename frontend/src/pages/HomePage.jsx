@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import AnnouncementBar from '../components/layout/AnnouncementBar'
 import Navbar from '../components/layout/Navbar'
 import MobileMenu from '../components/layout/MobileMenu'
@@ -13,11 +14,11 @@ import HeroSection from '../components/home/HeroSection'
 import CategorySection from '../components/home/CategorySection'
 import NewArrivals from '../components/home/NewArrivals'
 import PromotionalBanner from '../components/home/PromotionalBanner'
-import BestSellers from '../components/home/BestSellers'
 import WhyChooseUs from '../components/home/WhyChooseUs'
 import Newsletter from '../components/home/Newsletter'
 
 export default function HomePage() {
+  const navigate = useNavigate()
   const [currentLang, setCurrentLang] = useState('EN')
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
@@ -36,9 +37,11 @@ export default function HomePage() {
   }
 
   const handleSelectCategory = (categorySlug) => {
-    setActiveCategoryFilter(categorySlug)
-    const el = document.getElementById('new-arrivals')
-    if (el) el.scrollIntoView({ behavior: 'smooth' })
+    if (!categorySlug || categorySlug === 'all') {
+      navigate('/shop')
+      return
+    }
+    navigate(`/shop?category=${encodeURIComponent(categorySlug)}`)
   }
 
   return (
@@ -75,12 +78,6 @@ export default function HomePage() {
 
         {/* 6. Promotional Heritage Banner */}
         <PromotionalBanner onExplore={handleShopClick} />
-
-        {/* 7. Best Sellers Section */}
-        <BestSellers
-          onQuickView={(product) => setQuickViewProduct(product)}
-          onViewAll={handleShopClick}
-        />
 
         {/* Brand Heritage Story Showcase */}
         <section id="about-story" className="py-16 sm:py-24 bg-white border-y border-gray-100">

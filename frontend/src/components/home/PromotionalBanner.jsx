@@ -1,6 +1,6 @@
 import { ArrowRight, Sparkles, Gift } from 'lucide-react'
 import Button from '../common/Button'
-import promoImg from '../../assets/Promotional-Banner.jpg'
+import promoImg from '../../assets/left-side-form-img.jpg'
 
 export default function PromotionalBanner({ onExplore }) {
   return (
