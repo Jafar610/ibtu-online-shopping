@@ -32,8 +32,7 @@ export default function HomePage() {
   }
 
   const handleStoryClick = () => {
-    const el = document.getElementById('about-story')
-    if (el) el.scrollIntoView({ behavior: 'smooth' })
+    navigate('/about')
   }
 
   const handleSelectCategory = (categorySlug) => {
@@ -78,52 +77,6 @@ export default function HomePage() {
 
         {/* 6. Promotional Heritage Banner */}
         <PromotionalBanner onExplore={handleShopClick} />
-
-        {/* Brand Heritage Story Showcase */}
-        <section id="about-story" className="py-16 sm:py-24 bg-white border-y border-gray-100">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-              <div className="space-y-6">
-                <span className="text-xs font-bold uppercase tracking-widest text-[#95C623] px-3.5 py-1 rounded-full bg-[#95C623]/15">
-                  Our Heritage & Mission
-                </span>
-                <h2 className="font-serif text-3xl sm:text-4xl font-bold text-[#103321] leading-tight">
-                  Preserving Ancient Weaving Traditions for the Global Wardrobe.
-                </h2>
-                <p className="text-gray-600 leading-relaxed text-sm sm:text-base">
-                  At <strong>ibtu (ሀበሻን ጥበብ)</strong>, every thread tells an Ethiopian story. From the hand-spun raw cotton cultivated in the Rift Valley to the vibrant loom-woven Tibeb patterns crafted by generations of master weavers in Dorze, Gondar, and Addis Ababa, our mission is to elevate Ethiopian luxury onto the global stage.
-                </p>
-                <div className="grid grid-cols-2 gap-4 pt-2">
-                  <div className="p-4 rounded-2xl bg-[#F8F9FA] border border-gray-100">
-                    <span className="font-serif text-2xl font-bold text-[#103321] block">
-                      100% Cotton
-                    </span>
-                    <span className="text-xs text-gray-500">Pure Menen & Shemma</span>
-                  </div>
-                  <div className="p-4 rounded-2xl bg-[#F8F9FA] border border-gray-100">
-                    <span className="font-serif text-2xl font-bold text-[#95C623] block">
-                      Ethical Trade
-                    </span>
-                    <span className="text-xs text-gray-500">Direct Artisan Empowerment</span>
-                  </div>
-                </div>
-              </div>
-
-              <div className="relative rounded-3xl overflow-hidden shadow-2xl aspect-[4/3] bg-gray-100">
-                <img
-                  src="https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1200&q=80"
-                  alt="Ethiopian Traditional Craftsmanship"
-                  className="w-full h-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#103321]/80 via-transparent to-transparent flex items-end p-6">
-                  <p className="text-white text-xs sm:text-sm font-medium">
-                    Handloom artistry passed down through centuries • Addis Ababa & Wolaita
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
 
         {/* 8. Why Choose ibtu Section */}
         <WhyChooseUs />
