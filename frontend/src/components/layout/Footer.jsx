@@ -146,9 +146,9 @@ export default function Footer() {
                 </Link>
               </li>
               <li>
-                <a href="#faq" className="hover:text-[#95C623] transition-colors">
+                <Link to="/contact#faq" className="hover:text-[#95C623] transition-colors">
                   FAQs
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -160,29 +160,29 @@ export default function Footer() {
             </h4>
             <ul className="space-y-2.5 text-xs text-white/80">
               <li>
-                <a href="#shipping" className="hover:text-[#95C623] transition-colors">
+                <Link to="/shipping" className="hover:text-[#95C623] transition-colors">
                   Shipping & Delivery Info
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#returns" className="hover:text-[#95C623] transition-colors">
+                <Link to="/returns" className="hover:text-[#95C623] transition-colors">
                   Returns & Exchanges
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#sizing" className="hover:text-[#95C623] transition-colors">
+                <Link to="/size-guide" className="hover:text-[#95C623] transition-colors">
                   Ethiopian Size Guide
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#privacy" className="hover:text-[#95C623] transition-colors">
+                <Link to="/privacy" className="hover:text-[#95C623] transition-colors">
                   Privacy Policy
-                </a>
+                </Link>
               </li>
               <li>
-                <a href="#terms" className="hover:text-[#95C623] transition-colors">
+                <Link to="/terms" className="hover:text-[#95C623] transition-colors">
                   Terms & Conditions
-                </a>
+                </Link>
               </li>
             </ul>
           </div>
@@ -236,11 +236,9 @@ export default function Footer() {
               Chapa
             </span>
             <span className="px-2 py-0.5 rounded bg-white/10 text-white font-medium text-[11px]">
-              Visa
+              Bank Transfer
             </span>
-            <span className="px-2 py-0.5 rounded bg-white/10 text-white font-medium text-[11px]">
-              Mastercard
-            </span>
+        
           </div>
 
           <button

@@ -13,6 +13,7 @@ import AboutPage from './pages/AboutPage'
 import ContactPage from './pages/ContactPage'
 import WishlistPage from './pages/WishlistPage'
 import CartPage from './pages/CartPage'
+import CustomerCarePage from './pages/CustomerCarePage'
 import Login from './pages/auth/Login'
 import Register from './pages/auth/Register'
 import ForgotPassword from './pages/auth/ForgotPassword'
@@ -94,6 +95,11 @@ export default function App() {
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/wishlist" element={<WishlistPage />} />
                 <Route path="/cart" element={<CartPage />} />
+                <Route path="/shipping" element={<CustomerCarePage section="shipping" />} />
+                <Route path="/returns" element={<CustomerCarePage section="returns" />} />
+                <Route path="/size-guide" element={<CustomerCarePage section="size-guide" />} />
+                <Route path="/privacy" element={<CustomerCarePage section="privacy" />} />
+                <Route path="/terms" element={<CustomerCarePage section="terms" />} />
 
                 {/* Authentication Pages */}
                 <Route path="/login" element={<Login />} />
