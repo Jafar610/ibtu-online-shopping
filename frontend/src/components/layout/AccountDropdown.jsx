@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { User, LogIn, UserPlus, Package, Heart, LogOut, X, Sparkles, ExternalLink } from 'lucide-react'
+import { User, LogIn, UserPlus, LogOut, X, Sparkles, ExternalLink } from 'lucide-react'
 import Button from '../common/Button'
 import { useAuth } from '../../context/AuthContext'
 
@@ -87,11 +87,6 @@ export default function AccountDropdown({ isOpen, onClose }) {
 
         {isAuthenticated ? (
           <div className="pt-4 space-y-2">
-            <div className="bg-[#95C623]/10 p-3 rounded-xl flex items-center gap-2 text-xs text-[#103321] font-medium">
-              <Sparkles className="w-4 h-4 text-[#95C623] shrink-0" />
-              <span>ibtu Customer Member: Enjoy exclusive Ethiopian fashion perks!</span>
-            </div>
-
             <nav className="pt-2 space-y-1 text-sm font-medium">
               <Link
                 to="/account"
@@ -100,22 +95,6 @@ export default function AccountDropdown({ isOpen, onClose }) {
               >
                 <User className="w-4 h-4 text-[#95C623]" />
                 <span className="font-bold text-[#103321]">Account Dashboard</span>
-              </Link>
-              <Link
-                to="/account/orders"
-                onClick={onClose}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-gray-50 text-gray-700 hover:text-[#103321]"
-              >
-                <Package className="w-4 h-4 text-gray-400" />
-                <span>My Orders</span>
-              </Link>
-              <Link
-                to="/wishlist"
-                onClick={onClose}
-                className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-gray-50 text-gray-700 hover:text-[#103321]"
-              >
-                <Heart className="w-4 h-4 text-gray-400" />
-                <span>Saved Wishlist</span>
               </Link>
             </nav>
 

@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import {
   Mail,
   Phone,
@@ -25,7 +25,17 @@ import apiClient from '../services/api/apiClient'
 import { API_ENDPOINTS } from '../config/apiConfig'
 
 export default function ContactPage() {
+  const location = useLocation()
   const [currentLang, setCurrentLang] = useState('EN')
+
+  useEffect(() => {
+    if (location.hash === '#faq') {
+      const faqEl = document.getElementById('faq')
+      if (faqEl) {
+        faqEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      }
+    }
+  }, [location.hash])
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
   const [quickViewProduct, setQuickViewProduct] = useState(null)
@@ -544,7 +554,59 @@ export default function ContactPage() {
           </div>
         </section>
 
-        {/* SECTION E: Additional Navigation */}
+        {/* SECTION E: Frequently Asked Questions */}
+        <section id="faq" className="py-12 bg-[#F8F9FA] border-t border-gray-100 scroll-mt-24">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center max-w-xl mx-auto mb-8">
+              <span className="text-xs font-bold uppercase tracking-widest text-[#95C623]">
+                Help &amp; Support
+              </span>
+              <h2 className="font-serif text-2xl sm:text-3xl font-bold text-[#103321] mt-1">
+                Frequently Asked Questions
+              </h2>
+              <p className="text-xs sm:text-sm text-gray-600 mt-1">
+                Quick answers about delivery, sizing, payments, and custom orders.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-5xl mx-auto">
+              <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs space-y-1.5">
+                <h3 className="font-bold text-sm text-[#103321]">
+                  How long does delivery take?
+                </h3>
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  Orders within Addis Ababa are typically delivered within 1–2 business days. Nationwide and diaspora shipping takes 3–7 business days depending on destination. Orders over 2,000 ETB qualify for free shipping.
+                </p>
+              </div>
+              <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs space-y-1.5">
+                <h3 className="font-bold text-sm text-[#103321]">
+                  What payment methods do you accept?
+                </h3>
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  We accept Telebirr, CBE Birr, bank transfers with receipt upload, and Cash on Delivery for eligible local orders.
+                </p>
+              </div>
+              <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs space-y-1.5">
+                <h3 className="font-bold text-sm text-[#103321]">
+                  Can I request custom measurements?
+                </h3>
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  Yes! Contact us using the form above or reach out via phone/email with your order details and measurements for tailored Habesha Kemis and traditional attire.
+                </p>
+              </div>
+              <div className="bg-white p-5 rounded-2xl border border-gray-100 shadow-xs space-y-1.5">
+                <h3 className="font-bold text-sm text-[#103321]">
+                  What is your return &amp; exchange policy?
+                </h3>
+                <p className="text-xs text-gray-600 leading-relaxed">
+                  Unworn items in original condition with tags can be exchanged within 7 days of delivery. Please contact support with your order number to arrange an exchange.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* SECTION F: Additional Navigation */}
         <section className="py-12 bg-white border-t border-gray-100">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-xl mx-auto mb-8">

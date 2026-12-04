@@ -3,6 +3,7 @@ import { CartProvider, useCart } from './context/CartContext'
 import { WishlistProvider, useWishlist } from './context/WishlistContext'
 import { AuthProvider } from './context/AuthContext'
 import { CheckoutProvider } from './context/CheckoutContext'
+import { LanguageProvider } from './context/LanguageContext'
 import ProtectedRoute from './routes/ProtectedRoute'
 
 import HomePage from './pages/HomePage'
@@ -78,7 +79,8 @@ function GlobalNotification() {
 export default function App() {
   return (
     <Router>
-      <AuthProvider>
+      <LanguageProvider>
+        <AuthProvider>
         <CartProvider>
           <WishlistProvider>
             <CheckoutProvider>
@@ -418,6 +420,7 @@ export default function App() {
           </WishlistProvider>
         </CartProvider>
       </AuthProvider>
+      </LanguageProvider>
     </Router>
   )
 }
