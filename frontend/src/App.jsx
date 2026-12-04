@@ -24,6 +24,7 @@ import AddressesPage from './pages/customer/AddressesPage'
 import OrdersPage from './pages/customer/OrdersPage'
 import OrderDetailsPage from './pages/customer/OrderDetailsPage'
 import OrderTrackingPage from './pages/customer/OrderTrackingPage'
+import CustomerWishlistPage from './pages/customer/CustomerWishlistPage'
 
 // Checkout & Payment Pages (Phase 5 - Step 6)
 import CheckoutPage from './pages/checkout/CheckoutPage'
@@ -144,6 +145,14 @@ export default function App() {
                   element={
                     <ProtectedRoute allowedRoles={['customer']}>
                       <OrderTrackingPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/account/wishlist"
+                  element={
+                    <ProtectedRoute allowedRoles={['customer']}>
+                      <CustomerWishlistPage />
                     </ProtectedRoute>
                   }
                 />

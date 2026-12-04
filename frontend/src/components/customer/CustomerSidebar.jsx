@@ -41,7 +41,7 @@ export default function CustomerSidebar({ onCloseMobile }) {
       icon: Package,
     },
     {
-      to: '/wishlist',
+      to: '/account/wishlist',
       label: 'My Wishlist',
       icon: Heart,
     },
