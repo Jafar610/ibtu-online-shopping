@@ -10,6 +10,7 @@ import SearchOverlay from '../components/layout/SearchOverlay'
 import Footer from '../components/layout/Footer'
 import CartDrawer from '../components/cart/CartDrawer'
 import QuickViewModal from '../components/product/QuickViewModal'
+import traditionalClothes from '../assets/TraditionalClothes.jpg'
 
 const values = [
   {
@@ -83,8 +84,7 @@ export default function AboutPage() {
           <div
             className="absolute inset-0 opacity-20 bg-cover bg-center"
             style={{
-              backgroundImage:
-                "url('https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=1600&q=80')",
+              backgroundImage: `url(${traditionalClothes})`,
             }}
           />
 

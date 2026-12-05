@@ -233,7 +233,7 @@ export default function Footer() {
               CBE Birr
             </span>
             <span className="px-2 py-0.5 rounded bg-white/10 text-white font-medium text-[11px]">
-              Chapa
+              Cash
             </span>
             <span className="px-2 py-0.5 rounded bg-white/10 text-white font-medium text-[11px]">
               Bank Transfer
