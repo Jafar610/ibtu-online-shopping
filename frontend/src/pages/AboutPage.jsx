@@ -11,6 +11,7 @@ import Footer from '../components/layout/Footer'
 import CartDrawer from '../components/cart/CartDrawer'
 import QuickViewModal from '../components/product/QuickViewModal'
 import traditionalClothes from '../assets/TraditionalClothes.jpg'
+import aboutTraditional from '../assets/AboutTraditional.jpg'
 
 const values = [
   {
@@ -161,16 +162,11 @@ export default function AboutPage() {
               {/* Image side */}
               <div className="relative rounded-3xl overflow-hidden shadow-2xl aspect-[4/3] bg-gray-100">
                 <img
-                  src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=1200&q=80"
+                  src={aboutTraditional}
                   alt="Ethiopian traditional clothing craftsmanship"
                   className="w-full h-full object-cover"
                   loading="lazy"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-[#103321]/70 via-transparent to-transparent flex items-end p-6">
-                  <p className="text-white text-xs sm:text-sm font-medium">
-                    Handloom artistry passed down through generations · Addis Ababa & Wolaita
-                  </p>
-                </div>
               </div>
             </div>
           </div>
