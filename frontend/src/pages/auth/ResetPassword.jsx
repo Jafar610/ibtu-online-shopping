@@ -6,13 +6,13 @@ import PasswordInput from '../../components/auth/PasswordInput'
 import PasswordStrengthIndicator from '../../components/auth/PasswordStrengthIndicator'
 import AuthButton from '../../components/auth/AuthButton'
 import AuthNotification from '../../components/auth/AuthNotification'
-import { authService } from '../../services/authService'
+import { authApi } from '../../services/api/authApi'
 import logoImg from '../../assets/logo.jpg'
 
 export default function ResetPassword() {
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
-  const emailFromUrl = searchParams.get('email') || ''
+  const tokenFromUrl = searchParams.get('token') || ''
 
   const [password, setPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
@@ -26,8 +26,12 @@ export default function ResetPassword() {
 
     if (!password) {
       errs.password = 'New password is required.'
-    } else if (password.length < 6) {
-      errs.password = 'Password must be at least 6 characters.'
+    } else if (password.length < 8) {
+      errs.password = 'Password must be at least 8 characters.'
+    } else if (!/[A-Z]/.test(password)) {
+      errs.password = 'Password must contain at least one uppercase letter.'
+    } else if (!/[0-9]/.test(password)) {
+      errs.password = 'Password must contain at least one number.'
     }
 
     if (!confirmPassword) {
@@ -45,19 +49,23 @@ export default function ResetPassword() {
     if (loading) return
     setNotification(null)
 
+    if (!tokenFromUrl) {
+      setNotification({
+        type: 'error',
+        message: 'Invalid or missing password reset token. Please request a new reset link.',
+      })
+      return
+    }
+
     if (!validate()) return
 
     setLoading(true)
     try {
-      const res = await authService.resetPassword({
-        email: emailFromUrl,
-        newPassword: password,
+      await authApi.resetPassword({
+        token: tokenFromUrl,
+        password,
       })
-      if (res.isDemo) {
-        setResetSuccess(true)
-      } else {
-        setResetSuccess(true)
-      }
+      setResetSuccess(true)
     } catch (err) {
       setNotification({
         type: 'error',
@@ -102,20 +110,15 @@ export default function ResetPassword() {
 
             <div>
               <h3 className="font-serif text-lg font-bold text-[#103321]">
-                Requirements Verified
+                Password Updated
               </h3>
               <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
-                New password satisfies security complexity criteria.
+                Your password has been reset successfully. You can now sign in with your new password.
               </p>
-              <div className="mt-2.5 p-3 rounded-xl bg-white/70 border border-[#95C623]/30 text-left text-[11px] text-gray-700 space-y-1">
-                <p className="font-semibold text-[#103321]">ℹ Frontend Demonstration Note:</p>
-                <p>
-                  Password reset cannot be finalized in database records because the backend authentication API is not yet connected in this milestone.
-                </p>
-              </div>
             </div>
 
             <button
+              type="button"
               onClick={() => navigate('/login')}
               className="w-full py-3 rounded-xl bg-[#103321] text-white font-bold text-xs sm:text-sm hover:bg-[#184a30] transition-colors cursor-pointer"
             >
@@ -133,7 +136,7 @@ export default function ResetPassword() {
                   setPassword(e.target.value)
                   if (errors.password) setErrors((prev) => ({ ...prev, password: null }))
                 }}
-                placeholder="At least 6 characters"
+                placeholder="At least 8 characters, 1 uppercase & 1 number"
                 error={errors.password}
                 required
                 autoComplete="new-password"

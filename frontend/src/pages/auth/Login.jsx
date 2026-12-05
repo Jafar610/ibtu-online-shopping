@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate, useLocation } from 'react-router-dom'
-import { Mail, LogIn, Sparkles } from 'lucide-react'
+import { Mail, LogIn } from 'lucide-react'
 import AuthLayout from '../../components/auth/AuthLayout'
 import AuthInput from '../../components/auth/AuthInput'
 import PasswordInput from '../../components/auth/PasswordInput'
@@ -95,17 +95,6 @@ export default function Login() {
     }
   }
 
-  // Quick testing helper with seeded database accounts
-  const handleFillAdmin = () => {
-    setEmail('admin@ibtu.com')
-    setPassword('Admin@1234')
-    setErrors({})
-    setNotification({
-      type: 'info',
-      message: 'Seeded Admin credentials loaded (admin@ibtu.com). Click "Sign In" below.',
-    })
-  }
-
   return (
     <AuthLayout subtitle="Welcome back! Access your orders, saved items, and personalized Ethiopian fashion recommendations.">
       <div className="space-y-6">
@@ -197,21 +186,6 @@ export default function Login() {
             Sign In to ibtu
           </AuthButton>
         </form>
-
-        {/* Quick Testing Helper */}
-        <div className="p-3 bg-[#95C623]/10 rounded-2xl border border-[#95C623]/25 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs text-[#103321]">
-            <Sparkles className="w-4 h-4 text-[#95C623] shrink-0" />
-            <span className="font-semibold">Need test credentials?</span>
-          </div>
-          <button
-            type="button"
-            onClick={handleFillAdmin}
-            className="text-xs font-bold text-[#103321] hover:text-[#95C623] underline cursor-pointer transition-colors"
-          >
-            Fill Seeded Admin
-          </button>
-        </div>
 
         {/* Divider */}
         <div className="relative border-t border-gray-100 pt-4 text-center">

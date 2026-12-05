@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Mail, ArrowLeft, Send, CheckCircle2 } from 'lucide-react'
+import { Mail, ArrowLeft, Send, CheckCircle2, RefreshCw } from 'lucide-react'
 import AuthLayout from '../../components/auth/AuthLayout'
 import AuthInput from '../../components/auth/AuthInput'
 import AuthButton from '../../components/auth/AuthButton'
 import AuthNotification from '../../components/auth/AuthNotification'
-import { authService } from '../../services/authService'
+import { authApi } from '../../services/api/authApi'
 import logoImg from '../../assets/logo.jpg'
 
 export default function ForgotPassword() {
@@ -14,6 +14,8 @@ export default function ForgotPassword() {
   const [loading, setLoading] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [sentEmail, setSentEmail] = useState('')
+  const [serverMessage, setServerMessage] = useState('')
+  const [resentNotice, setResentNotice] = useState(false)
 
   const validate = () => {
     if (!email.trim()) {
@@ -34,21 +36,30 @@ export default function ForgotPassword() {
     if (!validate()) return
 
     setLoading(true)
+    setError(null)
     try {
-      await authService.forgotPassword(email)
+      const res = await authApi.forgotPassword(email)
       setSentEmail(email.trim())
+      setServerMessage(res.message || 'If that email exists, a reset link has been sent.')
       setSubmitted(true)
-    } catch {
-      setError('Something went wrong. Please try again.')
+    } catch (err) {
+      setError(err?.message || 'Something went wrong. Please try again.')
     } finally {
       setLoading(false)
     }
   }
 
   const handleResend = async () => {
+    if (loading || !sentEmail) return
     setLoading(true)
+    setError(null)
+    setResentNotice(false)
     try {
-      await authService.forgotPassword(sentEmail)
+      const res = await authApi.forgotPassword(sentEmail)
+      setServerMessage(res.message || 'If that email exists, a reset link has been sent.')
+      setResentNotice(true)
+    } catch (err) {
+      setError(err?.message || 'Could not resend reset link. Please try again.')
     } finally {
       setLoading(false)
     }
@@ -86,29 +97,34 @@ export default function ForgotPassword() {
               <CheckCircle2 className="w-6 h-6 text-[#103321]" />
             </div>
 
-            <div>
+            <div className="space-y-1.5">
               <h3 className="font-serif text-lg font-bold text-[#103321]">
-                Request Validated
+                Reset Link Sent
               </h3>
-              <p className="text-xs text-gray-600 mt-1.5 leading-relaxed">
-                Email address confirmed for <strong className="text-[#103321]">{sentEmail}</strong>.
+              <p className="text-xs text-gray-600 leading-relaxed">
+                {serverMessage}
               </p>
-              <div className="mt-2.5 p-3 rounded-xl bg-white/70 border border-[#95C623]/30 text-left text-[11px] text-gray-700 space-y-1">
-                <p className="font-semibold text-[#103321]">ℹ Frontend Demonstration Note:</p>
-                <p>
-                  Backend email delivery is not yet connected in this milestone, so no real email was dispatched. When the backend mailing service is configured, secure reset tokens will be emailed to customer accounts.
-                </p>
-              </div>
+              <p className="text-xs text-gray-500">
+                Requested for <strong className="text-[#103321]">{sentEmail}</strong>
+              </p>
             </div>
 
-            {/* Link to Reset Page directly for convenience during frontend routing testing */}
-            <div className="pt-2">
-              <Link
-                to={`/reset-password?email=${encodeURIComponent(sentEmail)}`}
-                className="inline-block text-xs font-bold text-[#103321] bg-[#95C623] px-4 py-2.5 rounded-xl hover:bg-[#82ad1e] transition-colors"
+            {resentNotice && (
+              <p className="text-[11px] font-semibold text-[#103321] bg-white/80 rounded-lg py-1.5 px-3 border border-[#95C623]/30">
+                Reset instructions have been sent again.
+              </p>
+            )}
+
+            <div className="pt-1 flex flex-col items-center gap-2">
+              <button
+                type="button"
+                onClick={handleResend}
+                disabled={loading}
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-[#103321] bg-[#95C623] px-4 py-2.5 rounded-xl hover:bg-[#82ad1e] transition-colors cursor-pointer disabled:opacity-60"
               >
-                Test Reset Password Page Route →
-              </Link>
+                <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+                <span>{loading ? 'Sending...' : 'Resend Reset Link'}</span>
+              </button>
             </div>
           </div>
         ) : (

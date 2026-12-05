@@ -140,6 +140,27 @@ export const authApi = {
     return response.data || {}
   },
 
+  async forgotPassword(email) {
+    const response = await apiClient.post(API_ENDPOINTS.AUTH.FORGOT_PASSWORD, {
+      email: email.trim(),
+    })
+    return {
+      success: true,
+      message: response.message || 'If that email exists, a reset link has been sent.',
+    }
+  },
+
+  async resetPassword({ token, password }) {
+    const response = await apiClient.post(API_ENDPOINTS.AUTH.RESET_PASSWORD, {
+      token,
+      password,
+    })
+    return {
+      success: true,
+      message: response.message || 'Password reset successfully. You can now log in.',
+    }
+  },
+
   /**
    * Terminate session
    */
