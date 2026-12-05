@@ -30,7 +30,7 @@ export default function Navbar({
   const [isAccountOpen, setIsAccountOpen] = useState(false)
   const [navCategories, setNavCategories] = useState(defaultCategories)
 
-  const { totalItems, openCart } = useCart()
+  const { totalItems } = useCart()
   const { wishlistCount } = useWishlist()
   const { user, isAuthenticated } = useAuth()
 
@@ -262,10 +262,14 @@ export default function Navbar({
             </Link>
 
             {/* Shopping Cart Button */}
-            <button
-              onClick={openCart}
-              className="p-2 sm:p-2.5 rounded-full text-white/90 hover:text-white hover:bg-white/10 transition-colors relative cursor-pointer"
-              aria-label="Open shopping cart"
+            <Link
+              to="/cart"
+              className={`p-2 sm:p-2.5 rounded-full transition-colors relative cursor-pointer ${
+                location.pathname === '/cart'
+                  ? 'text-[#95C623] bg-white/10'
+                  : 'text-white/90 hover:text-white hover:bg-white/10'
+              }`}
+              aria-label="View shopping cart"
               title="Shopping Cart"
             >
               <ShoppingBag className="w-5 h-5" />
@@ -274,7 +278,7 @@ export default function Navbar({
                   {totalItems}
                 </span>
               )}
-            </button>
+            </Link>
 
             {/* Customer Account Button */}
             <div className="relative">

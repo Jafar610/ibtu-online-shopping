@@ -13,7 +13,7 @@ export default function MobileMenu({
 }) {
   const [categoriesExpanded, setCategoriesExpanded] = useState(true)
   const { wishlistCount } = useWishlist()
-  const { totalItems, openCart } = useCart()
+  const { totalItems } = useCart()
   const { user, isAuthenticated, logout } = useAuth()
 
   if (!isOpen) return null
@@ -62,16 +62,14 @@ export default function MobileMenu({
 
         {/* Action Pills */}
         <div className="grid grid-cols-2 gap-2 p-4 border-b border-white/10 bg-black/10">
-          <button
-            onClick={() => {
-              onClose()
-              openCart()
-            }}
+          <Link
+            to="/cart"
+            onClick={onClose}
             className="flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-white/10 hover:bg-[#95C623] hover:text-[#103321] text-xs font-semibold transition-all cursor-pointer"
           >
             <ShoppingBag className="w-4 h-4 text-[#95C623]" />
             <span>Bag ({totalItems})</span>
-          </button>
+          </Link>
           <Link
             to="/wishlist"
             onClick={onClose}

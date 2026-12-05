@@ -177,7 +177,6 @@ export function CartProvider({ children }) {
       if (res.data) {
         setCart(res.data)
         showNotification(`Added "${product.name || 'item'}" to your shopping bag!`)
-        setIsCartOpen(true)
       }
     } catch (err) {
       console.error('Failed to add item to cart:', err)

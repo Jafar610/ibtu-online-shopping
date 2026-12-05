@@ -7,8 +7,6 @@ import SearchOverlay from '../components/layout/SearchOverlay'
 import Footer from '../components/layout/Footer'
 import CartDrawer from '../components/cart/CartDrawer'
 import QuickViewModal from '../components/product/QuickViewModal'
-import AIChatButton from '../components/ai/AIChatButton'
-import AIChatDrawer from '../components/ai/AIChatDrawer'
 
 import HeroSection from '../components/home/HeroSection'
 import CategorySection from '../components/home/CategorySection'
@@ -22,7 +20,6 @@ export default function HomePage() {
   const [currentLang, setCurrentLang] = useState('EN')
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [isAIChatOpen, setIsAIChatOpen] = useState(false)
   const [quickViewProduct, setQuickViewProduct] = useState(null)
   const [activeCategoryFilter, setActiveCategoryFilter] = useState('all')
 
@@ -106,18 +103,6 @@ export default function HomePage() {
         isOpen={isMobileMenuOpen}
         onClose={() => setIsMobileMenuOpen(false)}
         onSelectCategory={handleSelectCategory}
-      />
-
-      {/* 11. Floating AI Shopping Assistant */}
-      <AIChatButton
-        isOpen={isAIChatOpen}
-        onClick={() => setIsAIChatOpen(true)}
-      />
-
-      <AIChatDrawer
-        isOpen={isAIChatOpen}
-        onClose={() => setIsAIChatOpen(false)}
-        onQuickView={(product) => setQuickViewProduct(product)}
       />
     </div>
   )
