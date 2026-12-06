@@ -81,8 +81,38 @@ const loginValidationRules = [
     .notEmpty().withMessage('Password is required.'),
 ];
 
+/**
+ * Validation rules for Forgot Password
+ * POST /api/auth/forgot-password
+ */
+const forgotPasswordValidationRules = [
+  body('email')
+    .trim()
+    .notEmpty().withMessage('Email address is required.')
+    .isEmail().withMessage('Please provide a valid email address.')
+    .normalizeEmail(),
+];
+
+/**
+ * Validation rules for Reset Password
+ * POST /api/auth/reset-password
+ */
+const resetPasswordValidationRules = [
+  body('token')
+    .trim()
+    .notEmpty().withMessage('Reset token is required.'),
+
+  body('password')
+    .notEmpty().withMessage('New password is required.')
+    .isLength({ min: 8 }).withMessage('Password must be at least 8 characters long.')
+    .matches(/[A-Z]/).withMessage('Password must contain at least one uppercase letter.')
+    .matches(/[0-9]/).withMessage('Password must contain at least one number.'),
+];
+
 module.exports = {
   validate,
   registerValidationRules,
   loginValidationRules,
+  forgotPasswordValidationRules,
+  resetPasswordValidationRules,
 };

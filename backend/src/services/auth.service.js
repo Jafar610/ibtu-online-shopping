@@ -7,6 +7,7 @@
  * credential verification, role loading, and JWT generation.
  */
 
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { pool } = require('../config/database');
@@ -222,6 +223,63 @@ class AuthService {
     const roles = roleRows.map((r) => r.name);
 
     return AuthService.formatSafeUser(user, roles);
+  }
+
+  /**
+   * Request a password reset link
+   * @param {string} email
+   */
+  static async forgotPassword(email) {
+    const [users] = await pool.execute(
+      'SELECT id, email FROM users WHERE email = ? LIMIT 1',
+      [email]
+    );
+
+    const genericMessage = 'If that email exists, a reset link has been sent.';
+    if (users.length === 0) {
+      return { message: genericMessage };
+    }
+
+    const rawToken = crypto.randomBytes(32).toString('hex');
+    const hashedToken = crypto.createHash('sha256').update(rawToken).digest('hex');
+    const expiresAt = new Date(Date.now() + 60 * 60 * 1000); // 1 hour
+
+    await pool.execute(
+      'UPDATE users SET reset_token = ?, reset_token_expires = ?, updated_at = NOW() WHERE id = ?',
+      [hashedToken, expiresAt, users[0].id]
+    );
+
+    const resetLink = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/reset-password?token=${rawToken}`;
+    console.log('🔑 [DEV] Password reset link:', resetLink);
+
+    return { message: genericMessage };
+  }
+
+  /**
+   * Reset password using a valid reset token
+   * @param {{ token: string, password: string }} payload
+   */
+  static async resetPassword({ token, password }) {
+    const hashedToken = crypto.createHash('sha256').update(token).digest('hex');
+
+    const [users] = await pool.execute(
+      'SELECT id FROM users WHERE reset_token = ? AND reset_token_expires > NOW() LIMIT 1',
+      [hashedToken]
+    );
+
+    if (users.length === 0) {
+      throw new AppError('Invalid or expired password reset token.', 400);
+    }
+
+    const rounds = parseInt(process.env.BCRYPT_ROUNDS, 10) || 12;
+    const passwordHash = await bcrypt.hash(password, rounds);
+
+    await pool.execute(
+      'UPDATE users SET password_hash = ?, reset_token = NULL, reset_token_expires = NULL, updated_at = NOW() WHERE id = ?',
+      [passwordHash, users[0].id]
+    );
+
+    return { message: 'Password reset successfully. You can now log in.' };
   }
 }
 

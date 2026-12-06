@@ -109,6 +109,34 @@ class AuthController {
       next(err);
     }
   }
+
+  /**
+   * Request password reset link
+   * POST /api/auth/forgot-password
+   */
+  static async forgotPassword(req, res, next) {
+    try {
+      const { email } = req.body;
+      const result = await AuthService.forgotPassword(email);
+      return ApiResponse.success(res, result.message);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  /**
+   * Reset password with token
+   * POST /api/auth/reset-password
+   */
+  static async resetPassword(req, res, next) {
+    try {
+      const { token, password } = req.body;
+      const result = await AuthService.resetPassword({ token, password });
+      return ApiResponse.success(res, result.message);
+    } catch (err) {
+      next(err);
+    }
+  }
 }
 
 module.exports = AuthController;

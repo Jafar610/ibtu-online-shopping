@@ -15,6 +15,8 @@ const {
   validate,
   registerValidationRules,
   loginValidationRules,
+  forgotPasswordValidationRules,
+  resetPasswordValidationRules,
 } = require('../validators/auth.validator');
 
 // ─── Public Endpoints ─────────────────────────────────────────────────────────
@@ -24,6 +26,12 @@ router.post('/register', registerValidationRules, validate, AuthController.regis
 
 // POST /api/auth/login - User login
 router.post('/login', loginValidationRules, validate, AuthController.login);
+
+// POST /api/auth/forgot-password - Request password reset link
+router.post('/forgot-password', forgotPasswordValidationRules, validate, AuthController.forgotPassword);
+
+// POST /api/auth/reset-password - Reset password using token
+router.post('/reset-password', resetPasswordValidationRules, validate, AuthController.resetPassword);
 
 // ─── Protected Endpoints (Requires valid JWT) ────────────────────────────────
 
