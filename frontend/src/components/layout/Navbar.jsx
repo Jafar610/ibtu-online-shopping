@@ -8,7 +8,6 @@ import {
   Menu,
   ChevronDown,
 } from 'lucide-react'
-import { categories as defaultCategories } from '../../data/categories'
 import { categoryApi } from '../../services/api/categoryApi'
 import { useCart } from '../../context/CartContext'
 import { useWishlist } from '../../context/WishlistContext'
@@ -28,7 +27,8 @@ export default function Navbar({
   const [isScrolled, setIsScrolled] = useState(false)
   const [isCategoriesOpen, setIsCategoriesOpen] = useState(false)
   const [isAccountOpen, setIsAccountOpen] = useState(false)
-  const [navCategories, setNavCategories] = useState(defaultCategories)
+  const [navCategories, setNavCategories] = useState([])
+  const [isCategoriesLoading, setIsCategoriesLoading] = useState(true)
 
   const { totalItems } = useCart()
   const { wishlistCount } = useWishlist()
@@ -36,23 +36,30 @@ export default function Navbar({
 
   useEffect(() => {
     let isMounted = true
+    setIsCategoriesLoading(true)
     categoryApi
       .getCatalogCategories()
       .then((cats) => {
-        if (isMounted && Array.isArray(cats) && cats.length > 0) {
+        if (!isMounted) return
+        if (Array.isArray(cats)) {
           const formatted = cats.map((c) => ({
             id: c.id,
             name: c.name,
             slug: c.slug,
             amharicName: c.amharic_name || c.amharicName || 'ሀበሻ ጥበብ',
-            image: c.image || defaultCategories[0]?.image,
+            image: c.image || c.image_url || '',
             itemCount: c.product_count ?? 0,
           }))
           setNavCategories(formatted)
+        } else {
+          setNavCategories([])
         }
       })
       .catch(() => {
-        // Fallback to default categories silently
+        if (isMounted) setNavCategories([])
+      })
+      .finally(() => {
+        if (isMounted) setIsCategoriesLoading(false)
       })
 
     return () => {
@@ -175,32 +182,51 @@ export default function Navbar({
                     </div>
 
                     <div className="mt-1 space-y-1">
-                      {navCategories.map((cat) => (
-                        <Link
-                          key={cat.id}
-                          to={`/shop?category=${cat.slug}`}
-                          onClick={() => {
-                            if (onSelectCategory) onSelectCategory(cat.slug)
-                            setIsCategoriesOpen(false)
-                          }}
-                          className="flex items-center gap-3 p-2 rounded-xl hover:bg-[#95C623]/10 hover:text-[#103321] transition-all group"
-                        >
-                          <img
-                            src={cat.image}
-                            alt={cat.name}
-                            className="w-10 h-10 rounded-lg object-cover group-hover:scale-105 transition-transform"
-                          />
-                          <div className="flex-1 min-w-0">
-                            <p className="text-xs font-semibold text-gray-900 group-hover:text-[#103321] truncate">
-                              {cat.name}
-                            </p>
-                            <p className="text-[10px] text-gray-500">{cat.amharicName}</p>
-                          </div>
-                          <span className="text-[10px] bg-gray-100 group-hover:bg-[#95C623]/30 px-2 py-0.5 rounded-full font-medium text-gray-600">
-                            {cat.itemCount}
-                          </span>
-                        </Link>
-                      ))}
+                      {isCategoriesLoading ? (
+                        <div className="px-3 py-4 text-center text-xs text-gray-400">
+                          Loading collections...
+                        </div>
+                      ) : navCategories.length === 0 ? (
+                        <div className="px-3 py-4 text-center text-xs text-gray-500">
+                          No categories available.
+                        </div>
+                      ) : (
+                        navCategories.map((cat) => (
+                          <Link
+                            key={cat.id}
+                            to={`/shop?category=${cat.slug}`}
+                            onClick={() => {
+                              if (onSelectCategory) onSelectCategory(cat.slug)
+                              setIsCategoriesOpen(false)
+                            }}
+                            className="flex items-center gap-3 p-2 rounded-xl hover:bg-[#95C623]/10 hover:text-[#103321] transition-all group"
+                          >
+                            {cat.image ? (
+                              <img
+                                src={cat.image}
+                                alt={cat.name}
+                                onError={(e) => {
+                                  e.currentTarget.style.display = 'none'
+                                }}
+                                className="w-10 h-10 rounded-lg object-cover group-hover:scale-105 transition-transform"
+                              />
+                            ) : (
+                              <div className="w-10 h-10 rounded-lg bg-[#103321]/10 text-[#103321] flex items-center justify-center shrink-0">
+                                <ShoppingBag className="w-4 h-4" />
+                              </div>
+                            )}
+                            <div className="flex-1 min-w-0">
+                              <p className="text-xs font-semibold text-gray-900 group-hover:text-[#103321] truncate">
+                                {cat.name}
+                              </p>
+                              <p className="text-[10px] text-gray-500">{cat.amharicName}</p>
+                            </div>
+                            <span className="text-[10px] bg-gray-100 group-hover:bg-[#95C623]/30 px-2 py-0.5 rounded-full font-medium text-gray-600">
+                              {cat.itemCount}
+                            </span>
+                          </Link>
+                        ))
+                      )}
                     </div>
                   </div>
                 </div>

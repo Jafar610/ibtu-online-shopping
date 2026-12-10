@@ -10,8 +10,6 @@ import Footer from '../components/layout/Footer'
 import CartDrawer from '../components/cart/CartDrawer'
 import QuickViewModal from '../components/product/QuickViewModal'
 import ProductCard from '../components/product/ProductCard'
-import AIChatButton from '../components/ai/AIChatButton'
-import AIChatDrawer from '../components/ai/AIChatDrawer'
 
 import ShopHeader from '../components/shop/ShopHeader'
 import CategoryNavigation from '../components/shop/CategoryNavigation'
@@ -65,7 +63,6 @@ export default function ShopPage() {
   const [currentLang, setCurrentLang] = useState('EN')
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [isAIChatOpen, setIsAIChatOpen] = useState(false)
   const [isMobileFilterOpen, setIsMobileFilterOpen] = useState(false)
   const [quickViewProduct, setQuickViewProduct] = useState(null)
 
@@ -437,14 +434,6 @@ export default function ShopPage() {
         onFilterChange={handleFilterChange}
         onClearAll={handleClearAll}
         categories={categories}
-      />
-
-      {/* AI Chat */}
-      <AIChatButton isOpen={isAIChatOpen} onClick={() => setIsAIChatOpen(true)} />
-      <AIChatDrawer
-        isOpen={isAIChatOpen}
-        onClose={() => setIsAIChatOpen(false)}
-        onQuickView={handleQuickView}
       />
     </div>
   )

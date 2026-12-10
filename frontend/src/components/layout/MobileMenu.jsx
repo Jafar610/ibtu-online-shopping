@@ -1,7 +1,7 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { X, ChevronRight, ChevronDown, Heart, ShoppingBag, Phone, MapPin, User, LogIn, LogOut } from 'lucide-react'
-import { categories } from '../../data/categories'
+import { categoryApi } from '../../services/api/categoryApi'
 import { useWishlist } from '../../context/WishlistContext'
 import { useCart } from '../../context/CartContext'
 import { useAuth } from '../../context/AuthContext'
@@ -12,9 +12,39 @@ export default function MobileMenu({
   onSelectCategory,
 }) {
   const [categoriesExpanded, setCategoriesExpanded] = useState(true)
+  const [menuCategories, setMenuCategories] = useState([])
   const { wishlistCount } = useWishlist()
   const { totalItems } = useCart()
   const { user, isAuthenticated, logout } = useAuth()
+
+  useEffect(() => {
+    let isMounted = true
+    categoryApi
+      .getCatalogCategories()
+      .then((cats) => {
+        if (!isMounted) return
+        if (Array.isArray(cats)) {
+          setMenuCategories(
+            cats.map((c) => ({
+              id: c.id,
+              name: c.name,
+              slug: c.slug,
+              amharicName: c.amharic_name || c.amharicName || 'ሀበሻ ጥበብ',
+              itemCount: c.product_count ?? 0,
+            }))
+          )
+        } else {
+          setMenuCategories([])
+        }
+      })
+      .catch(() => {
+        if (isMounted) setMenuCategories([])
+      })
+
+    return () => {
+      isMounted = false
+    }
+  }, [])
 
   if (!isOpen) return null
 
@@ -163,25 +193,31 @@ export default function MobileMenu({
 
             {categoriesExpanded && (
               <div className="pl-4 pr-1 py-1 space-y-1 border-l-2 border-[#95C623]/30 ml-3">
-                {categories.map((cat) => (
-                  <a
-                    key={cat.id}
-                    href={`#category-${cat.slug}`}
-                    onClick={() => {
-                      if (onSelectCategory) onSelectCategory(cat.slug)
-                      onClose()
-                    }}
-                    className="flex items-center justify-between py-2 px-3 rounded-lg text-xs font-medium text-white/80 hover:text-[#95C623] hover:bg-white/5 transition-colors"
-                  >
-                    <div>
-                      <span>{cat.name}</span>
-                      <span className="text-[10px] text-white/40 ml-1.5 font-light">
-                        {cat.amharicName}
-                      </span>
-                    </div>
-                    <span className="text-[10px] text-white/40">{cat.itemCount}</span>
-                  </a>
-                ))}
+                {menuCategories.length === 0 ? (
+                  <p className="py-2 px-3 text-xs text-white/50">
+                    No categories available.
+                  </p>
+                ) : (
+                  menuCategories.map((cat) => (
+                    <Link
+                      key={cat.id}
+                      to={`/shop?category=${cat.slug}`}
+                      onClick={() => {
+                        if (onSelectCategory) onSelectCategory(cat.slug)
+                        onClose()
+                      }}
+                      className="flex items-center justify-between py-2 px-3 rounded-lg text-xs font-medium text-white/80 hover:text-[#95C623] hover:bg-white/5 transition-colors"
+                    >
+                      <div>
+                        <span>{cat.name}</span>
+                        <span className="text-[10px] text-white/40 ml-1.5 font-light">
+                          {cat.amharicName}
+                        </span>
+                      </div>
+                      <span className="text-[10px] text-white/40">{cat.itemCount}</span>
+                    </Link>
+                  ))
+                )}
               </div>
             )}
           </div>
