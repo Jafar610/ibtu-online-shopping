@@ -16,7 +16,6 @@ import {
 import AdminLayout from '../../components/admin/AdminLayout'
 import AdminPageHeader from '../../components/admin/AdminPageHeader'
 import MovementDetailsModal from '../../components/admin/MovementDetailsModal'
-import { getStoredInventoryMovements } from '../../data/admin/adminInventoryData'
 
 const MOVEMENT_TYPES = [
   'All Types',
@@ -29,7 +28,7 @@ const MOVEMENT_TYPES = [
 ]
 
 export default function AdminInventoryMovementsPage() {
-  const [movements] = useState(() => getStoredInventoryMovements())
+  const [movements] = useState([])
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedType, setSelectedType] = useState('All Types')
   const [activeModalMovement, setActiveModalMovement] = useState(null)

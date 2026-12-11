@@ -2,7 +2,6 @@ import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import ProductCard from '../product/ProductCard'
 import { productApi } from '../../services/api/productApi'
-import { products as allProducts } from '../../data/products'
 
 export default function RelatedProducts({ currentProduct, onQuickView, relatedProducts = null }) {
   const [items, setItems] = useState(() => relatedProducts || [])
@@ -13,40 +12,57 @@ export default function RelatedProducts({ currentProduct, onQuickView, relatedPr
       return
     }
 
-    if (!currentProduct?.id) return
+    if (!currentProduct?.id) {
+      setItems([])
+      return
+    }
 
     let isMounted = true
-    productApi
-      .getRelatedProducts(currentProduct.id, 4)
-      .then((prods) => {
-        if (isMounted && Array.isArray(prods) && prods.length > 0) {
-          setItems(prods)
-        } else if (isMounted) {
-          // Fallback to in-memory filter if backend returned 0
-          const fallback = allProducts
-            .filter(
-              (p) =>
-                p.id !== currentProduct.id &&
-                (p.category === currentProduct.category ||
-                  Math.abs(p.price - (currentProduct.price || 0)) < 2500)
-            )
-            .slice(0, 4)
-          setItems(fallback)
+
+    const loadRelated = async () => {
+      try {
+        const prods = await productApi.getRelatedProducts(currentProduct.id, 4)
+        if (!isMounted) return
+        if (Array.isArray(prods) && prods.length > 0) {
+          setItems(prods.filter((p) => p.id !== currentProduct.id).slice(0, 4))
+          return
         }
-      })
-      .catch(() => {
-        if (isMounted) {
-          const fallback = allProducts
+
+        if (currentProduct.category) {
+          const catRes = await productApi.getCatalogProducts({
+            category: currentProduct.category,
+            limit: 5,
+          })
+          if (!isMounted) return
+          const catMatches = (catRes?.products || [])
             .filter((p) => p.id !== currentProduct.id)
             .slice(0, 4)
-          setItems(fallback)
+          if (catMatches.length > 0) {
+            setItems(catMatches)
+            return
+          }
         }
-      })
+
+        const latestRes = await productApi.getCatalogProducts({
+          limit: 5,
+          sort: 'newest',
+        })
+        if (!isMounted) return
+        const latestMatches = (latestRes?.products || [])
+          .filter((p) => p.id !== currentProduct.id)
+          .slice(0, 4)
+        setItems(latestMatches)
+      } catch {
+        if (isMounted) setItems([])
+      }
+    }
+
+    loadRelated()
 
     return () => {
       isMounted = false
     }
-  }, [currentProduct?.id, currentProduct?.category, currentProduct?.price, relatedProducts])
+  }, [currentProduct?.id, currentProduct?.category, relatedProducts])
 
   if (!items || items.length === 0) return null
 
@@ -60,7 +76,11 @@ export default function RelatedProducts({ currentProduct, onQuickView, relatedPr
           <h2 className="font-serif text-xl font-bold text-[#103321]">You May Also Like</h2>
         </div>
         <Link
-          to="/shop"
+          to={
+            currentProduct?.category
+              ? `/shop?category=${encodeURIComponent(currentProduct.category)}`
+              : '/shop'
+          }
           className="text-xs font-bold text-[#103321] hover:text-[#95C623] transition-colors underline underline-offset-2"
         >
           View All →

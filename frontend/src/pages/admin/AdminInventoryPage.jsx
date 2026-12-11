@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Boxes,
@@ -16,17 +16,73 @@ import AdminStatusBadge from '../../components/admin/AdminStatusBadge'
 import InventorySummaryCard from '../../components/admin/InventorySummaryCard'
 import InventoryFilters from '../../components/admin/InventoryFilters'
 import StockAdjustmentModal from '../../components/admin/StockAdjustmentModal'
-import {
-  getStoredInventoryItems,
-  recordStockAdjustment,
-} from '../../data/admin/adminInventoryData'
-import { getStoredAdminCategories } from '../../data/admin/adminCatalogData'
+import { productApi } from '../../services/api/productApi'
+import { categoryApi } from '../../services/api/categoryApi'
 import { useAuth } from '../../context/AuthContext'
 
 export default function AdminInventoryPage() {
   const { user } = useAuth()
-  const [inventoryItems, setInventoryItems] = useState(() => getStoredInventoryItems())
-  const [categories] = useState(() => getStoredAdminCategories())
+  const [inventoryItems, setInventoryItems] = useState([])
+  const [categories, setCategories] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+
+  const loadInventory = useCallback(async () => {
+    setIsLoading(true)
+    try {
+      const [prodRes, catRes] = await Promise.all([
+        productApi.getAdminProducts({ page: 1, limit: 100 }),
+        categoryApi.getCategories({ page: 1, limit: 100 }),
+      ])
+
+      const rawProducts = prodRes?.products || []
+      const mappedItems = []
+      for (const prod of rawProducts) {
+        const variants = Array.isArray(prod.variants) ? prod.variants : []
+        for (const v of variants) {
+          const physicalStock = Number(v.stock_quantity ?? v.stockQuantity ?? 0)
+          const reservedStock = Number(v.reserved_quantity ?? 0)
+          const availableStock = Math.max(0, physicalStock - reservedStock)
+          const lowStockThreshold = Number(v.low_stock_threshold ?? v.lowStockThreshold ?? 2)
+          const stockStatus =
+            availableStock <= 0
+              ? 'Out of Stock'
+              : availableStock <= lowStockThreshold
+              ? 'Low Stock'
+              : 'In Stock'
+
+          mappedItems.push({
+            id: v.id,
+            variantId: v.id,
+            productId: prod.id,
+            productName: prod.name,
+            productImage: prod.image,
+            category: prod.category,
+            categoryName: prod.categoryName,
+            sku: v.sku || prod.sku,
+            size: v.size || 'Standard',
+            color: v.color || 'Default',
+            physicalStock,
+            reservedStock,
+            availableStock,
+            lowStockThreshold,
+            stockStatus,
+          })
+        }
+      }
+
+      setInventoryItems(mappedItems)
+      setCategories(catRes?.categories || [])
+    } catch {
+      setInventoryItems([])
+      setCategories([])
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    loadInventory()
+  }, [loadInventory])
 
   // Filters State
   const [searchQuery, setSearchQuery] = useState('')
@@ -131,27 +187,12 @@ export default function AdminInventoryPage() {
   }
 
   // Stock Adjustment Handler
-  const handleSaveAdjustment = (adjustmentPayload) => {
-    try {
-      const actorName = user?.name || user?.firstName || 'System Administrator'
-      const res = recordStockAdjustment({
-        ...adjustmentPayload,
-        userDisplayName: actorName,
-      })
-
-      if (res.success) {
-        // Refresh items
-        const refreshed = getStoredInventoryItems()
-        setInventoryItems(refreshed)
-        setAdjustingItem(null)
-        showFeedback(
-          'success',
-          `Adjustment recorded for SKU ${res.movement.sku}: Physical stock updated from ${res.quantityBefore} to ${res.quantityAfter}.`
-        )
-      }
-    } catch (err) {
-      showFeedback('error', err.message || 'Failed to record stock adjustment.')
-    }
+  const handleSaveAdjustment = async (adjustmentPayload) => {
+    setAdjustingItem(null)
+    showFeedback(
+      'error',
+      'Direct stock adjustment API is not yet implemented on the backend. Update variant stock from the Products page.'
+    )
   }
 
   return (
@@ -279,7 +320,11 @@ export default function AdminInventoryPage() {
         />
 
         {/* 3. Inventory Table */}
-        {filteredItems.length === 0 ? (
+        {isLoading ? (
+          <div className="p-12 text-center bg-white rounded-3xl border border-gray-100 shadow-xs text-xs text-gray-500">
+            Loading inventory from database...
+          </div>
+        ) : filteredItems.length === 0 ? (
           <div className="p-12 text-center bg-white rounded-3xl border border-gray-100 shadow-xs space-y-4">
             <div className="w-16 h-16 rounded-2xl bg-gray-100 text-gray-400 mx-auto flex items-center justify-center">
               <Boxes className="w-8 h-8" />

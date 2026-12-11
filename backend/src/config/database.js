@@ -76,8 +76,14 @@ const testConnection = async () => {
     return true;
   } catch (error) {
     // Log a safe message — do NOT expose credentials
+    const reason =
+      error.message ||
+      error.code ||
+      error.errors?.[0]?.message ||
+      error.errors?.[0]?.code ||
+      'Unknown database error';
     console.error('❌ Database connection failed');
-    console.error(`   Reason   : ${error.message}`);
+    console.error(`   Reason   : ${reason}`);
     console.error('   Check that XAMPP / MariaDB is running and your .env credentials are correct.');
     return false;
   } finally {
