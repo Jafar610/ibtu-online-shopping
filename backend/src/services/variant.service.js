@@ -249,14 +249,14 @@ async function createVariant(productId, data, userId) {
  * @param {number} id
  * @param {object} data  - Validated update fields
  */
-async function updateVariant(id, data) {
+async function updateVariant(id, data, userId = null) {
   const conn = await pool.getConnection();
   try {
     await conn.beginTransaction();
 
     // 1. Confirm variant exists
     const [[existing]] = await conn.query(
-      'SELECT id, sku, price FROM product_variants WHERE id = ?',
+      'SELECT id, sku, price, stock_quantity, reserved_quantity FROM product_variants WHERE id = ?',
       [id]
     );
     if (!existing) throw AppError.notFound('Variant not found');
@@ -276,8 +276,18 @@ async function updateVariant(id, data) {
       throw AppError.badRequest('Sale price must be less than the regular price');
     }
 
-    // 4. Build dynamic SET clause (only update provided fields)
-    const allowed = ['sku', 'size', 'color', 'price', 'sale_price', 'low_stock_threshold', 'is_active'];
+    // 4. Validate stock_quantity vs reserved_quantity if provided
+    if (data.stock_quantity !== undefined) {
+      const reserved = Number(existing.reserved_quantity || 0);
+      if (Number(data.stock_quantity) < reserved) {
+        throw AppError.badRequest(
+          `Stock quantity cannot be less than reserved quantity (${reserved})`
+        );
+      }
+    }
+
+    // 5. Build dynamic SET clause (only update provided fields)
+    const allowed = ['sku', 'size', 'color', 'price', 'sale_price', 'stock_quantity', 'low_stock_threshold', 'is_active'];
     const setClauses = [];
     const values = [];
 
@@ -302,6 +312,22 @@ async function updateVariant(id, data) {
       `UPDATE product_variants SET ${setClauses.join(', ')} WHERE id = ?`,
       values
     );
+
+    if (
+      data.stock_quantity !== undefined &&
+      Number(data.stock_quantity) !== Number(existing.stock_quantity)
+    ) {
+      const oldStock = Number(existing.stock_quantity || 0);
+      const newStock = Number(data.stock_quantity);
+      const diff = newStock - oldStock;
+      await conn.query(
+        `INSERT INTO inventory_movements
+           (variant_id, user_id, movement_type, quantity, quantity_before, quantity_after,
+            reference_type, reason)
+         VALUES (?, ?, 'adjustment', ?, ?, ?, 'variant_update', ?)`,
+        [id, userId, diff, oldStock, newStock, 'Stock updated via product edit']
+      );
+    }
 
     await conn.commit();
 

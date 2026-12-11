@@ -141,10 +141,7 @@ const validateUpdateVariant = [
     }),
   lowStockThresholdField,
   isActiveField,
-  // Explicitly block direct stock changes
-  body('stock_quantity')
-    .not().exists()
-    .withMessage('stock_quantity cannot be changed via variant update — use the inventory service'),
+  stockQuantityField,
   body('reserved_quantity')
     .not().exists()
     .withMessage('reserved_quantity cannot be set directly — use the inventory service'),

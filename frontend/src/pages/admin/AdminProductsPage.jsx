@@ -163,6 +163,7 @@ export default function AdminProductsPage() {
                   color: v.color,
                   price: v.price,
                   sale_price: v.sale_price,
+                  stock_quantity: v.stockQuantity ?? v.stock_quantity,
                   low_stock_threshold: v.low_stock_threshold,
                   is_active: v.is_active,
                 })

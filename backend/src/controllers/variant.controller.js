@@ -96,7 +96,7 @@ async function updateVariant(req, res, next) {
   try {
     assertValid(req);
     const id = req.params.id;
-    const variant = await VariantService.updateVariant(id, req.body);
+    const variant = await VariantService.updateVariant(id, req.body, req.user?.id || null);
     return ApiResponse.success(res, 'Variant updated successfully', variant);
   } catch (err) {
     next(err);

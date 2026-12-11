@@ -478,6 +478,9 @@ export const productApi = {
       if (payload.sale_price !== undefined) {
         body.sale_price = payload.sale_price ? Number(payload.sale_price) : null
       }
+      if (payload.stock_quantity !== undefined || payload.stockQuantity !== undefined) {
+        body.stock_quantity = Number(payload.stock_quantity ?? payload.stockQuantity)
+      }
       if (payload.low_stock_threshold !== undefined) {
         body.low_stock_threshold = Number(payload.low_stock_threshold)
       }
