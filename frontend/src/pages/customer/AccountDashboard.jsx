@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import {
   Package,
@@ -16,15 +16,48 @@ import CustomerLayout from '../../components/customer/CustomerLayout'
 import AccountStatCard from '../../components/customer/AccountStatCard'
 import OrderStatusBadge from '../../components/customer/OrderStatusBadge'
 import { useAuth } from '../../context/AuthContext'
-import { getStoredOrders, getStoredAddresses } from '../../data/customerData'
+import checkoutApi from '../../services/api/checkoutApi'
+import { addressApi } from '../../services/api/addressApi'
 
 export default function AccountDashboard() {
   const navigate = useNavigate()
   const { user } = useAuth()
 
-  // Retrieve customer data from local store
-  const [orders] = useState(() => getStoredOrders())
-  const [addresses] = useState(() => getStoredAddresses())
+  const [orders, setOrders] = useState([])
+  const [addresses, setAddresses] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+
+  useEffect(() => {
+    let isMounted = true
+
+    const loadDashboardData = async () => {
+      setIsLoading(true)
+      const [ordersResult, addressesResult] = await Promise.allSettled([
+        checkoutApi.getCustomerOrders({ page: 1, limit: 50 }),
+        addressApi.getAddresses(),
+      ])
+
+      if (!isMounted) return
+
+      setOrders(
+        ordersResult.status === 'fulfilled'
+          ? ordersResult.value?.orders || []
+          : []
+      )
+      setAddresses(
+        addressesResult.status === 'fulfilled'
+          ? addressesResult.value?.data || []
+          : []
+      )
+      setIsLoading(false)
+    }
+
+    loadDashboardData()
+
+    return () => {
+      isMounted = false
+    }
+  }, [user?.id])
 
   // Dynamic Statistics
   const stats = useMemo(() => {
@@ -52,7 +85,11 @@ export default function AccountDashboard() {
   // Recent 3 orders sorted by date
   const recentOrders = useMemo(() => {
     return [...orders]
-      .sort((a, b) => new Date(b.orderDate) - new Date(a.orderDate))
+      .sort(
+        (a, b) =>
+          new Date(b.orderDate || b.placedAt || 0) -
+          new Date(a.orderDate || a.placedAt || 0)
+      )
       .slice(0, 3)
   }, [orders])
 
@@ -144,7 +181,11 @@ export default function AccountDashboard() {
             )}
           </div>
 
-          {recentOrders.length === 0 ? (
+          {isLoading ? (
+            <div className="text-center py-12 text-xs text-gray-500">
+              Loading your recent orders...
+            </div>
+          ) : recentOrders.length === 0 ? (
             <div className="text-center py-12 space-y-3">
               <div className="w-14 h-14 rounded-full bg-gray-100 text-gray-400 mx-auto flex items-center justify-center">
                 <Package className="w-7 h-7" />
@@ -178,7 +219,9 @@ export default function AccountDashboard() {
                 </thead>
                 <tbody className="divide-y divide-gray-50">
                   {recentOrders.map((order) => {
-                    const formattedDate = new Date(order.orderDate).toLocaleDateString('en-US', {
+                    const formattedDate = new Date(
+                      order.orderDate || order.placedAt || Date.now()
+                    ).toLocaleDateString('en-US', {
                       month: 'short',
                       day: 'numeric',
                       year: 'numeric',
@@ -196,7 +239,7 @@ export default function AccountDashboard() {
                         </td>
                         <td className="py-3.5 text-gray-500">{formattedDate}</td>
                         <td className="py-3.5 font-bold text-[#103321]">
-                          {order.totalAmount.toLocaleString()} ETB
+                          {Number(order.totalAmount || 0).toLocaleString()} ETB
                         </td>
                         <td className="py-3.5">
                           <OrderStatusBadge status={order.paymentStatus} type="payment" />
