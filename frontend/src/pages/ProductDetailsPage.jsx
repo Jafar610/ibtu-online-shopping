@@ -9,8 +9,6 @@ import SearchOverlay from '../components/layout/SearchOverlay'
 import Footer from '../components/layout/Footer'
 import CartDrawer from '../components/cart/CartDrawer'
 import QuickViewModal from '../components/product/QuickViewModal'
-import AIChatButton from '../components/ai/AIChatButton'
-import AIChatDrawer from '../components/ai/AIChatDrawer'
 
 import Breadcrumb from '../components/common/Breadcrumb'
 import ProductGallery from '../components/product-details/ProductGallery'
@@ -269,7 +267,6 @@ export default function ProductDetailsPage() {
   const [currentLang, setCurrentLang] = useState('EN')
   const [isSearchOpen, setIsSearchOpen] = useState(false)
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false)
-  const [isAIChatOpen, setIsAIChatOpen] = useState(false)
   const [quickViewProduct, setQuickViewProduct] = useState(null)
 
   // API State
@@ -427,12 +424,6 @@ export default function ProductDetailsPage() {
       <MobileMenu
         isOpen={isMobileMenuOpen}
         onClose={() => setIsMobileMenuOpen(false)}
-      />
-      <AIChatButton isOpen={isAIChatOpen} onClick={() => setIsAIChatOpen(true)} />
-      <AIChatDrawer
-        isOpen={isAIChatOpen}
-        onClose={() => setIsAIChatOpen(false)}
-        onQuickView={(p) => setQuickViewProduct(p)}
       />
     </div>
   )
