@@ -186,7 +186,8 @@ class OrderService {
          pv.price AS current_price,
          pv.sale_price AS current_sale_price,
          pv.stock_quantity AS current_stock,
-         p.slug AS product_slug
+         p.slug AS product_slug,
+         (SELECT pi.image_url FROM product_images pi WHERE pi.product_id = oi.product_id ORDER BY pi.is_primary DESC, pi.sort_order ASC, pi.id ASC LIMIT 1) AS image_url
        FROM order_items oi
        LEFT JOIN product_variants pv ON oi.variant_id = pv.id
        LEFT JOIN products p ON oi.product_id = p.id

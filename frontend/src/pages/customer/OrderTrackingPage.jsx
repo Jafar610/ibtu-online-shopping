@@ -117,27 +117,66 @@ export default function OrderTrackingPage() {
 
   const trackingNumber = tracking.tracking_number || 'ET-PENDING'
   const shipmentStatus = tracking.shipment_status || 'pending'
+  const normalizedStatus = shipmentStatus.toLowerCase().trim().replace(/\s+/g, '_')
 
-  // Build progression stages
+  // Build progression stages matching all backend shipment statuses
   const stageDefs = [
-    { key: 'pending', label: 'Order Confirmed & Packaging' },
-    { key: 'processing', label: 'Artisan Quality Check' },
-    { key: 'shipped', label: 'Dispatched with Courier' },
-    { key: 'delivered', label: 'Package Delivered' },
+    { key: 'pending', label: 'Order Confirmed & Packaging', description: 'Shipment record created and order queued for preparation.' },
+    { key: 'processing', label: 'Artisan Quality Check', description: 'Garments inspected and carefully packaged for dispatch.' },
+    { key: 'shipped', label: 'Dispatched with Courier', description: 'Handed over to the courier partner.' },
+    { key: 'in_transit', label: 'In Transit', description: 'On the way to your destination city.' },
+    { key: 'out_for_delivery', label: 'Out for Delivery', description: 'Courier is on the way to your delivery address.' },
+    { key: 'delivered', label: 'Package Delivered', description: 'Delivered to recipient.' },
   ]
 
-  const statusOrder = ['pending', 'processing', 'shipped', 'delivered']
-  const currentIndex = statusOrder.indexOf(shipmentStatus.toLowerCase())
+  const statusStepMap = {
+    pending: 0,
+    processing: 1,
+    shipped: 2,
+    in_transit: 3,
+    out_for_delivery: 4,
+    delivered: 5,
+    failed: 3,
+    returned: 3,
+  }
+  const currentIndex = statusStepMap[normalizedStatus] ?? 0
+
+  const formatStageDate = (dateStr) => {
+    if (!dateStr) return null
+    try {
+      return new Date(dateStr).toLocaleString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      })
+    } catch {
+      return null
+    }
+  }
 
   const computedStages = stageDefs.map((def, idx) => {
-    const isCompleted = idx < currentIndex || (idx === currentIndex && shipmentStatus.toLowerCase() === 'delivered')
-    const isCurrent = idx === currentIndex && shipmentStatus.toLowerCase() !== 'delivered'
+    const isDelivered = normalizedStatus === 'delivered'
+    const isCompleted = idx < currentIndex || (idx === currentIndex && isDelivered)
+    const isCurrent = idx === currentIndex && !isDelivered
+
+    let stageTime = isCompleted ? 'Completed' : isCurrent ? 'In progress' : 'Upcoming'
+    if (def.key === 'shipped' && tracking.shipped_at && isCompleted) {
+      stageTime = formatStageDate(tracking.shipped_at) || 'Completed'
+    } else if (def.key === 'delivered' && tracking.delivered_at && isCompleted) {
+      stageTime = formatStageDate(tracking.delivered_at) || 'Delivered'
+    }
+
     return {
       key: def.key,
       label: def.label,
+      description:
+        isCurrent && tracking.delivery_notes
+          ? tracking.delivery_notes
+          : def.description,
       completed: isCompleted,
       current: isCurrent,
-      time: isCompleted ? 'Completed' : isCurrent ? 'In progress' : 'Upcoming',
+      time: stageTime,
     }
   })
 
