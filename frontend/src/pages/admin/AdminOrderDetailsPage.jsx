@@ -269,8 +269,78 @@ export default function AdminOrderDetailsPage() {
     order.orderStatus !== 'delivered' &&
     order.orderStatus !== 'refunded'
 
-  // The first shipment for display (most recent)
-  const primaryShipment = shipments[0] || null
+  // Normalize the most recent shipment (backend returns snake_case rows without a stages array)
+  const rawShipment = shipments[0] || null
+  const primaryShipment = rawShipment
+    ? (() => {
+        const shipmentStatus =
+          rawShipment.shipmentStatus || rawShipment.shipment_status || 'pending'
+        const normalizedStatus = shipmentStatus.toLowerCase().trim().replace(/\s+/g, '_')
+
+        const stageDefs = [
+          { key: 'pending', label: 'Shipment Created' },
+          { key: 'processing', label: 'Processing & Packaging' },
+          { key: 'shipped', label: 'Dispatched with Courier' },
+          { key: 'in_transit', label: 'In Transit' },
+          { key: 'out_for_delivery', label: 'Out for Delivery' },
+          { key: 'delivered', label: 'Package Delivered' },
+        ]
+
+        const statusStepMap = {
+          pending: 0,
+          processing: 1,
+          shipped: 2,
+          in_transit: 3,
+          out_for_delivery: 4,
+          delivered: 5,
+          failed: 3,
+          returned: 3,
+          cancelled: 0,
+        }
+
+        const isCancelled = normalizedStatus === 'cancelled'
+        const isDelivered = normalizedStatus === 'delivered'
+        const currentIndex = statusStepMap[normalizedStatus] ?? 0
+
+        const computedStages =
+          Array.isArray(rawShipment.stages) && rawShipment.stages.length > 0
+            ? rawShipment.stages
+            : stageDefs.map((def, idx) => {
+                const completed =
+                  !isCancelled && (idx < currentIndex || (idx === currentIndex && isDelivered))
+                const current = !isCancelled && idx === currentIndex && !isDelivered
+
+                let timeLabel = completed ? 'Completed' : current ? 'In progress' : 'Upcoming'
+                if (def.key === 'pending' && (rawShipment.created_at || rawShipment.createdAt)) {
+                  timeLabel = formatDate(rawShipment.created_at || rawShipment.createdAt)
+                } else if (def.key === 'shipped' && (rawShipment.shipped_at || rawShipment.shippedAt) && completed) {
+                  timeLabel = formatDate(rawShipment.shipped_at || rawShipment.shippedAt)
+                } else if (def.key === 'delivered' && (rawShipment.delivered_at || rawShipment.deliveredAt) && completed) {
+                  timeLabel = formatDate(rawShipment.delivered_at || rawShipment.deliveredAt)
+                }
+
+                return {
+                  key: def.key,
+                  label: def.label,
+                  completed,
+                  current,
+                  isCancelled: isCancelled && idx === 0,
+                  time: isCancelled && idx === 0 ? 'Cancelled' : timeLabel,
+                }
+              })
+
+        return {
+          ...rawShipment,
+          id: rawShipment.id,
+          courierName: rawShipment.courierName || rawShipment.courier_name || 'Standard Courier',
+          trackingNumber: rawShipment.trackingNumber || rawShipment.tracking_number || 'Pending',
+          shipmentStatus,
+          estimatedDelivery:
+            rawShipment.estimatedDelivery || rawShipment.estimated_delivery_date || null,
+          stages: computedStages,
+        }
+      })()
+    : null
 
   return (
     <AdminLayout>
@@ -378,12 +448,20 @@ export default function AdminOrderDetailsPage() {
               <div className="divide-y divide-gray-100">
                 {items.map((item, idx) => (
                   <div key={idx} className="p-4 sm:p-5 flex items-center gap-4">
-                    <img
-                      src={item.image || item.imageUrl}
-                      alt={item.name}
-                      className="w-16 h-16 rounded-2xl object-cover border border-gray-100 bg-gray-50 shrink-0"
-                      onError={(e) => { e.target.src = '/placeholder-product.png' }}
-                    />
+                    <div className="w-16 h-16 rounded-2xl overflow-hidden border border-gray-100 bg-gray-50 shrink-0 flex items-center justify-center">
+                      {item.image || item.imageUrl ? (
+                        <img
+                          src={item.image || item.imageUrl}
+                          alt={item.name || item.productName}
+                          className="w-full h-full object-cover"
+                          onError={(e) => {
+                            e.currentTarget.style.display = 'none'
+                          }}
+                        />
+                      ) : (
+                        <ShoppingBag className="w-6 h-6 text-gray-300" />
+                      )}
+                    </div>
 
                     <div className="flex-1 min-w-0 space-y-1">
                       <h4 className="font-bold text-xs text-gray-900 truncate">

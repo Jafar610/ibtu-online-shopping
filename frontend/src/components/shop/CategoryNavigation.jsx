@@ -2,11 +2,11 @@ import { useMemo } from 'react'
 
 const DEFAULT_ICONS = {
   all: '',
-  'mens-collection': '👔',
-  'womens-collection': '👗',
-  'habesha-kemis': '🌿',
-  'traditional-wear': '🎋',
-  accessories: '💍',
+  'mens-collection': '',
+  'womens-collection': '',
+  'habesha-kemis': '',
+  'traditional-wear': '',
+  accessories: '',
 }
 
 const DEFAULT_CATEGORIES = [
