@@ -21,6 +21,7 @@ router.get('/dashboard', requireRole('Admin'), AdminController.getDashboard);
 router.get('/reports/sales-trends', requireRole('Admin'), AdminController.getSalesTrends);
 router.get('/reports/overview', requireRole('Admin'), AdminController.getReportsOverview);
 router.get('/audit-logs', requireRole('Admin'), AdminController.getAuditLogs);
+router.get('/inventory/movements', requireRole('Admin', 'Data Encoder'), AdminController.getInventoryMovements);
 router.get('/notifications', requireRole('Admin', 'Data Encoder'), AdminController.getNotifications);
 router.get('/nav-counts', requireRole('Admin', 'Data Encoder'), AdminController.getNavCounts);
 

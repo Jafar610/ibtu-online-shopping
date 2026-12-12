@@ -1,4 +1,4 @@
-import { useState, useMemo } from 'react'
+import { useState, useMemo, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import {
   ScrollText,
@@ -6,32 +6,97 @@ import {
   Search,
   X,
   Eye,
-  PlusCircle,
-  Truck,
-  RotateCcw,
+  Package,
   AlertTriangle,
-  MinusCircle,
-  SlidersHorizontal,
+  RotateCcw,
 } from 'lucide-react'
 import AdminLayout from '../../components/admin/AdminLayout'
 import AdminPageHeader from '../../components/admin/AdminPageHeader'
 import MovementDetailsModal from '../../components/admin/MovementDetailsModal'
+import apiClient from '../../services/api/apiClient'
+import { formatImageUrl } from '../../config/apiConfig'
 
 const MOVEMENT_TYPES = [
   'All Types',
+  'Opening Stock',
   'Purchase',
+  'Sale',
   'Customer Return',
   'Damaged',
   'Lost',
-  'Opening Stock',
   'Adjustment',
+  'Reserved',
+  'Released',
 ]
 
+function formatMovementType(rawType) {
+  const map = {
+    opening_stock: 'Opening Stock',
+    purchase: 'Purchase',
+    sale: 'Sale',
+    sale_return: 'Customer Return',
+    customer_return: 'Customer Return',
+    damaged: 'Damaged',
+    lost: 'Lost',
+    adjustment: 'Adjustment',
+    reserved: 'Reserved',
+    released: 'Released',
+  }
+  const key = String(rawType || '').toLowerCase()
+  return map[key] || rawType || 'Adjustment'
+}
+
 export default function AdminInventoryMovementsPage() {
-  const [movements] = useState([])
+  const [movements, setMovements] = useState([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedType, setSelectedType] = useState('All Types')
   const [activeModalMovement, setActiveModalMovement] = useState(null)
+
+  const loadMovements = useCallback(async () => {
+    setIsLoading(true)
+    setError(null)
+    try {
+      const res = await apiClient.get('/admin/inventory/movements')
+      const rawList = res?.data?.movements || res?.movements || []
+      const normalized = rawList.map((m) => {
+        const parts = []
+        if (m.size) parts.push(`Size: ${m.size}`)
+        if (m.color) parts.push(`Color: ${m.color}`)
+        return {
+          id: `MOV-${m.id}`,
+          rawId: m.id,
+          createdAt: m.created_at,
+          variantId: m.variant_id,
+          productId: m.product_id,
+          productName: m.product_name || 'Product',
+          productImage: formatImageUrl(m.product_image),
+          sku: m.sku || 'N/A',
+          variantLabel: parts.join(' • ') || 'Standard Variant',
+          movementType: formatMovementType(m.movement_type),
+          quantity: Number(m.quantity ?? 0),
+          quantityBefore: Number(m.quantity_before ?? 0),
+          quantityAfter: Number(m.quantity_after ?? 0),
+          referenceType: m.reference_type || null,
+          referenceId: m.reference_id ? String(m.reference_id) : null,
+          user: m.user_name || 'System',
+          reason: m.reason || '',
+          notes: m.notes || '',
+        }
+      })
+      setMovements(normalized)
+    } catch (err) {
+      setError(err?.message || 'Failed to load inventory movements.')
+      setMovements([])
+    } finally {
+      setIsLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    loadMovements()
+  }, [loadMovements])
 
   // Filter Movements
   const filteredMovements = useMemo(() => {
@@ -63,13 +128,16 @@ export default function AdminInventoryMovementsPage() {
     switch (type) {
       case 'Purchase':
       case 'Opening Stock':
+      case 'Released':
         return 'bg-emerald-50 text-emerald-700 border-emerald-200'
       case 'Customer Return':
         return 'bg-blue-50 text-blue-700 border-blue-200'
+      case 'Sale':
       case 'Damaged':
       case 'Lost':
         return 'bg-rose-50 text-rose-700 border-rose-200'
       case 'Adjustment':
+      case 'Reserved':
         return 'bg-amber-50 text-amber-700 border-amber-200'
       default:
         return 'bg-gray-100 text-gray-700 border-gray-200'
@@ -148,7 +216,24 @@ export default function AdminInventoryMovementsPage() {
         </div>
 
         {/* Movements Table */}
-        {filteredMovements.length === 0 ? (
+        {isLoading ? (
+          <div className="p-12 text-center bg-white rounded-3xl border border-gray-100 shadow-xs text-xs text-gray-500">
+            Loading inventory movement logs...
+          </div>
+        ) : error ? (
+          <div className="p-12 text-center bg-white rounded-3xl border border-rose-100 shadow-xs space-y-3">
+            <AlertTriangle className="w-8 h-8 text-rose-500 mx-auto" />
+            <p className="text-xs text-gray-600">{error}</p>
+            <button
+              type="button"
+              onClick={loadMovements}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#103321] text-white text-xs font-bold cursor-pointer"
+            >
+              <RotateCcw className="w-3.5 h-3.5" />
+              <span>Retry</span>
+            </button>
+          </div>
+        ) : filteredMovements.length === 0 ? (
           <div className="p-12 text-center bg-white rounded-3xl border border-gray-100 shadow-xs space-y-4">
             <div className="w-16 h-16 rounded-2xl bg-gray-100 text-gray-400 mx-auto flex items-center justify-center">
               <ScrollText className="w-8 h-8" />
@@ -158,14 +243,16 @@ export default function AdminInventoryMovementsPage() {
                 No Movement Records Found
               </h3>
               <p className="text-xs text-gray-500">
-                No inventory adjustment logs match your active filter criteria.
+                {hasActiveFilters
+                  ? 'No inventory adjustment logs match your active filter criteria.'
+                  : 'Inventory movement audit logs will appear here as stock is added, adjusted, or ordered.'}
               </p>
             </div>
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={handleClearFilters}
-                className="px-4 py-2 rounded-xl border border-gray-200 hover:bg-gray-50 text-xs font-bold text-gray-700 transition-colors"
+                className="px-4 py-2 rounded-xl border border-gray-200 hover:bg-gray-50 text-xs font-bold text-gray-700 transition-colors cursor-pointer"
               >
                 Reset Search Filters
               </button>
@@ -207,12 +294,19 @@ export default function AdminInventoryMovementsPage() {
                         {/* Product & SKU */}
                         <td className="px-5 py-3.5">
                           <div className="flex items-center gap-3">
-                            <div className="w-10 h-12 rounded-xl overflow-hidden bg-gray-100 border border-gray-200 shrink-0">
-                              <img
-                                src={mov.productImage}
-                                alt={mov.productName}
-                                className="w-full h-full object-cover"
-                              />
+                            <div className="w-10 h-12 rounded-xl overflow-hidden bg-gray-100 border border-gray-200 shrink-0 flex items-center justify-center">
+                              {mov.productImage ? (
+                                <img
+                                  src={mov.productImage}
+                                  alt={mov.productName}
+                                  className="w-full h-full object-cover"
+                                  onError={(e) => {
+                                    e.currentTarget.style.display = 'none'
+                                  }}
+                                />
+                              ) : (
+                                <Package className="w-4 h-4 text-gray-300" />
+                              )}
                             </div>
                             <div>
                               <span className="font-serif font-bold text-xs text-[#103321] block leading-tight">

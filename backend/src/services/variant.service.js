@@ -319,13 +319,13 @@ async function updateVariant(id, data, userId = null) {
     ) {
       const oldStock = Number(existing.stock_quantity || 0);
       const newStock = Number(data.stock_quantity);
-      const diff = newStock - oldStock;
+      const qtyAbs = Math.abs(newStock - oldStock);
       await conn.query(
         `INSERT INTO inventory_movements
            (variant_id, user_id, movement_type, quantity, quantity_before, quantity_after,
             reference_type, reason)
          VALUES (?, ?, 'adjustment', ?, ?, ?, 'variant_update', ?)`,
-        [id, userId, diff, oldStock, newStock, 'Stock updated via product edit']
+        [id, userId, qtyAbs, oldStock, newStock, 'Stock updated via product edit']
       );
     }
 

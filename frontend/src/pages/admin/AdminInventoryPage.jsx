@@ -35,13 +35,26 @@ export default function AdminInventoryPage() {
       ])
 
       const rawProducts = prodRes?.products || []
+      const variantResults = await Promise.allSettled(
+        rawProducts.map((prod) => productApi.getProductVariants(prod.id))
+      )
+
       const mappedItems = []
-      for (const prod of rawProducts) {
-        const variants = Array.isArray(prod.variants) ? prod.variants : []
+      rawProducts.forEach((prod, idx) => {
+        const res = variantResults[idx]
+        if (res.status !== 'fulfilled') return
+        const variants = Array.isArray(res.value?.variants)
+          ? res.value.variants
+          : Array.isArray(res.value)
+          ? res.value
+          : []
+
         for (const v of variants) {
           const physicalStock = Number(v.stock_quantity ?? v.stockQuantity ?? 0)
           const reservedStock = Number(v.reserved_quantity ?? 0)
-          const availableStock = Math.max(0, physicalStock - reservedStock)
+          const availableStock = Number(
+            v.available_quantity ?? Math.max(0, physicalStock - reservedStock)
+          )
           const lowStockThreshold = Number(v.low_stock_threshold ?? v.lowStockThreshold ?? 2)
           const stockStatus =
             availableStock <= 0
@@ -68,7 +81,7 @@ export default function AdminInventoryPage() {
             stockStatus,
           })
         }
-      }
+      })
 
       setInventoryItems(mappedItems)
       setCategories(catRes?.categories || [])
@@ -188,11 +201,34 @@ export default function AdminInventoryPage() {
 
   // Stock Adjustment Handler
   const handleSaveAdjustment = async (adjustmentPayload) => {
-    setAdjustingItem(null)
-    showFeedback(
-      'error',
-      'Direct stock adjustment API is not yet implemented on the backend. Update variant stock from the Products page.'
-    )
+    try {
+      const target = inventoryItems.find(
+        (i) => (i.variantId || i.id) === adjustmentPayload.variantId
+      )
+      if (!target) {
+        setAdjustingItem(null)
+        return
+      }
+      const delta =
+        adjustmentPayload.mode === 'add'
+          ? Number(adjustmentPayload.deltaQuantity) || 0
+          : -(Number(adjustmentPayload.deltaQuantity) || 0)
+      const newStock = Math.max(0, target.physicalStock + delta)
+
+      await productApi.updateVariant(target.variantId, {
+        stock_quantity: newStock,
+      })
+
+      setAdjustingItem(null)
+      await loadInventory()
+      showFeedback(
+        'success',
+        `Stock updated for SKU ${target.sku}: Physical stock changed from ${target.physicalStock} to ${newStock}.`
+      )
+    } catch (err) {
+      setAdjustingItem(null)
+      showFeedback('error', err?.message || 'Failed to update stock.')
+    }
   }
 
   return (

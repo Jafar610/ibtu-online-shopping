@@ -894,6 +894,69 @@ class AdminController {
       next(err);
     }
   }
+
+  /**
+   * List inventory movement audit logs
+   * GET /api/admin/inventory/movements
+   * Requires: requireRole('Admin', 'Data Encoder')
+   */
+  static async getInventoryMovements(req, res, next) {
+    try {
+      const [rows] = await pool.query(
+        `SELECT
+           im.*,
+           pv.sku,
+           pv.size,
+           pv.color,
+           pv.product_id,
+           p.name AS product_name,
+           (SELECT pi.image_url FROM product_images pi WHERE pi.product_id = p.id ORDER BY pi.is_primary DESC, pi.sort_order ASC, pi.id ASC LIMIT 1) AS product_image,
+           u.first_name AS user_first_name,
+           u.last_name AS user_last_name,
+           u.email AS user_email
+         FROM inventory_movements im
+         LEFT JOIN product_variants pv ON im.variant_id = pv.id
+         LEFT JOIN products p ON pv.product_id = p.id
+         LEFT JOIN users u ON im.user_id = u.id
+         ORDER BY im.created_at DESC, im.id DESC
+         LIMIT 200`
+      );
+
+      const movements = rows.map((r) => {
+        const before = Number(r.quantity_before ?? 0);
+        const after = Number(r.quantity_after ?? 0);
+        const signedDelta = after - before;
+        const actorName = [r.user_first_name, r.user_last_name].filter(Boolean).join(' ').trim()
+          || r.user_email
+          || 'System';
+
+        return {
+          id: r.id,
+          variant_id: r.variant_id,
+          product_id: r.product_id,
+          product_name: r.product_name || 'Product',
+          product_image: r.product_image || null,
+          sku: r.sku || 'N/A',
+          size: r.size || null,
+          color: r.color || null,
+          movement_type: r.movement_type,
+          quantity: signedDelta !== 0 ? signedDelta : Number(r.quantity ?? 0),
+          quantity_before: before,
+          quantity_after: after,
+          reference_type: r.reference_type || null,
+          reference_id: r.reference_id || null,
+          user_name: actorName,
+          reason: r.reason || null,
+          notes: r.notes || null,
+          created_at: r.created_at,
+        };
+      });
+
+      return ApiResponse.success(res, 'Inventory movements retrieved successfully', { movements });
+    } catch (err) {
+      next(err);
+    }
+  }
 }
 
 module.exports = AdminController;
