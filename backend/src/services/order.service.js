@@ -314,6 +314,7 @@ class OrderService {
         unit_price: parseFloat(i.unit_price),
         discount_amount: parseFloat(i.discount_amount),
         total_price: parseFloat(i.total_price),
+        image_url: i.image_url || null,
       })),
       payments: formattedPayments,
       coupon: couponInfo,
