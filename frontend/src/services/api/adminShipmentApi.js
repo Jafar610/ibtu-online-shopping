@@ -24,6 +24,77 @@ export const VALID_SHIPMENT_TRANSITIONS = {
   cancelled: [],
 }
 
+function formatMilestoneTime(isoStr) {
+  if (!isoStr) return null
+  try {
+    return new Date(isoStr).toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    })
+  } catch {
+    return null
+  }
+}
+
+export function buildShipmentStages(shipmentStatus, timestamps = {}) {
+  const normalizedStatus = String(shipmentStatus || 'pending')
+    .toLowerCase()
+    .trim()
+    .replace(/\s+/g, '_')
+
+  const stageDefs = [
+    { key: 'pending', label: 'Shipment Created' },
+    { key: 'processing', label: 'Processing & Packaging' },
+    { key: 'shipped', label: 'Dispatched with Courier' },
+    { key: 'in_transit', label: 'In Transit' },
+    { key: 'out_for_delivery', label: 'Out for Delivery' },
+    { key: 'delivered', label: 'Package Delivered' },
+  ]
+
+  const statusStepMap = {
+    pending: 0,
+    processing: 1,
+    shipped: 2,
+    in_transit: 3,
+    out_for_delivery: 4,
+    delivered: 5,
+    failed: 3,
+    returned: 3,
+    cancelled: 0,
+  }
+
+  const isCancelled = normalizedStatus === 'cancelled'
+  const isDelivered = normalizedStatus === 'delivered'
+  const currentIndex = statusStepMap[normalizedStatus] ?? 0
+
+  return stageDefs.map((def, idx) => {
+    const completed =
+      !isCancelled && (idx < currentIndex || (idx === currentIndex && isDelivered))
+    const current = !isCancelled && idx === currentIndex && !isDelivered
+
+    let timeLabel = completed ? 'Completed' : current ? 'In progress' : 'Upcoming'
+    if (def.key === 'pending' && timestamps.createdAt) {
+      timeLabel = formatMilestoneTime(timestamps.createdAt) || timeLabel
+    } else if (def.key === 'shipped' && timestamps.shippedAt && completed) {
+      timeLabel = formatMilestoneTime(timestamps.shippedAt) || timeLabel
+    } else if (def.key === 'delivered' && timestamps.deliveredAt && completed) {
+      timeLabel = formatMilestoneTime(timestamps.deliveredAt) || timeLabel
+    }
+
+    return {
+      key: def.key,
+      label: def.label,
+      completed,
+      current,
+      isCancelled: isCancelled && idx === 0,
+      time: isCancelled && idx === 0 ? 'Cancelled' : timeLabel,
+    }
+  })
+}
+
 /**
  * Normalizes an admin shipment record
  */
@@ -89,6 +160,14 @@ export function normalizeAdminShipment(shipment) {
       email: customerEmail,
     },
     shippingAddress,
+    stages:
+      Array.isArray(shipment.stages) && shipment.stages.length > 0
+        ? shipment.stages
+        : buildShipmentStages(shipment.shipment_status || 'pending', {
+            createdAt: shipment.created_at,
+            shippedAt: shipment.shipped_at,
+            deliveredAt: shipment.delivered_at,
+          }),
     createdAt: shipment.created_at,
     updatedAt: shipment.updated_at,
   }
