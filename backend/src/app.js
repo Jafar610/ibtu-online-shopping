@@ -50,13 +50,22 @@ const adminReviewRoutes = require('./routes/admin-review.routes');
 const adminContactMessageRoutes = require('./routes/admin-contact-message.routes');
 const AdminContactMessageController = require('./controllers/admin-contact-message.controller');
 
+
 // ─── Express App Instance ─────────────────────────────────────────────────────
 const app = express();
 
-// 1. Security Middleware
-app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
+// Hostinger reverse proxy configuration.
+// Allows Express to identify the original visitor IP.
+app.set('trust proxy', 1);
 
-// 2. CORS - Cross-Origin Resource Sharing
+// 1. Security Middleware
+app.use(
+  helmet({
+    crossOriginResourcePolicy: { policy: 'cross-origin' },
+  })
+);
+
+// 2. CORS
 app.use(
   cors({
     origin: process.env.FRONTEND_URL || 'http://localhost:5173',
@@ -67,35 +76,51 @@ app.use(
   })
 );
 
-// 3. Body Parsers (Parse JSON & URL-encoded request bodies)
+// 3. Body Parsers
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Static files for uploaded images (product images)
+// Static files
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 
-// Request Logger in development
+// Request Logger
 if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
 
 // 4. Rate Limiting
+
+// Global API limiter: applies to all API routes.
 const apiLimiter = rateLimit({
-  windowMs: parseInt(process.env.RATE_LIMIT_WINDOW_MS, 10) || 15 * 60 * 1000,
-  max: parseInt(process.env.RATE_LIMIT_MAX_REQUESTS, 10) || 1000,
+  windowMs: Number.parseInt(process.env.RATE_LIMIT_WINDOW_MS, 10) || 15 * 60 * 1000,
+  max: Number.parseInt(process.env.RATE_LIMIT_MAX_REQUESTS, 10) || 1000,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { success: false, message: 'Too many requests. Please try again later.' },
+  message: {
+    success: false,
+    message: 'Too many requests. Please try again later.',
+  },
 });
+
 app.use('/api', apiLimiter);
 
+// Authentication limiter: stricter protection for authentication routes.
 const authLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 30, // 30 requests per 15 minutes for auth endpoints
+  max: 20,
   standardHeaders: true,
   legacyHeaders: false,
-  message: { success: false, message: 'Too many authentication attempts. Please try again later.' },
+
+  // Successful authentication requests do not consume the limit.
+  skipSuccessfulRequests: true,
+
+  message: {
+    success: false,
+    message: 'Too many authentication attempts. Please try again later.',
+  },
 });
+
+
 
 // 5. API Routes
 app.use('/api/health', healthRoutes);
