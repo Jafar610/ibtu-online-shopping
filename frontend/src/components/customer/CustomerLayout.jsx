@@ -8,6 +8,7 @@ import CartDrawer from '../cart/CartDrawer'
 import QuickViewModal from '../product/QuickViewModal'
 import CustomerSidebar from './CustomerSidebar'
 import CustomerHeader from './CustomerHeader'
+import SEO from '../common/SEO'
 
 export default function CustomerLayout({
   title,
@@ -23,6 +24,7 @@ export default function CustomerLayout({
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1A1A1A]">
+      <SEO noindex title={title ? `${title} | My Account | IBTU` : 'My Account | IBTU'} />
       {/* 1. Slim Announcement Bar */}
       <AnnouncementBar
         currentLang={currentLang}

@@ -20,6 +20,7 @@ import SearchOverlay from '../components/layout/SearchOverlay'
 import Footer from '../components/layout/Footer'
 import CartDrawer from '../components/cart/CartDrawer'
 import QuickViewModal from '../components/product/QuickViewModal'
+import SEO from '../components/common/SEO'
 import { useWishlist } from '../context/WishlistContext'
 import { useCart } from '../context/CartContext'
 import { useAuth } from '../context/AuthContext'
@@ -93,6 +94,7 @@ export default function WishlistPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1A1A1A]">
+      <SEO noindex title="My Wishlist | IBTU" />
       {/* 1. Announcement Bar */}
       <AnnouncementBar
         currentLang={currentLang}

@@ -9,6 +9,7 @@ import SearchOverlay from '../components/layout/SearchOverlay'
 import Footer from '../components/layout/Footer'
 import CartDrawer from '../components/cart/CartDrawer'
 import QuickViewModal from '../components/product/QuickViewModal'
+import SEO, { SITE_URL } from '../components/common/SEO'
 
 import Breadcrumb from '../components/common/Breadcrumb'
 import ProductGallery from '../components/product-details/ProductGallery'
@@ -309,6 +310,7 @@ export default function ProductDetailsPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col bg-[#F8F9FA]">
+        <SEO noindex title="Product Not Found | IBTU" />
         <AnnouncementBar currentLang={currentLang} onLanguageChange={setCurrentLang} />
         <Navbar
           onOpenSearch={() => setIsSearchOpen(true)}
@@ -328,6 +330,7 @@ export default function ProductDetailsPage() {
   if (error || !product) {
     return (
       <div className="min-h-screen flex flex-col bg-[#F8F9FA]">
+        <SEO noindex title="Product Not Found | IBTU" />
         <AnnouncementBar currentLang={currentLang} onLanguageChange={setCurrentLang} />
         <Navbar
           onOpenSearch={() => setIsSearchOpen(true)}
@@ -359,8 +362,75 @@ export default function ProductDetailsPage() {
     ?.replace(/-/g, ' ')
     .replace(/\b\w/g, (c) => c.toUpperCase())
 
+  const productCanonical = `/product/${product.slug || product.id}`
+  const productDescription =
+    product.shortDescription ||
+    (product.description ? product.description.slice(0, 155) : '') ||
+    `Shop ${product.name} in ${categoryLabel} at IBTU – authentic Ethiopian and Habesha fashion.`
+
+  const productSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: product.name,
+    image: product.images?.length > 0 ? product.images : [product.image],
+    description: productDescription,
+    sku: product.variants?.[0]?.sku || product.sku || String(product.id),
+    category: categoryLabel,
+    brand: {
+      '@type': 'Brand',
+      name: 'IBTU – ሀበሻን ጥበብ',
+    },
+    offers: {
+      '@type': 'Offer',
+      url: `${SITE_URL}${productCanonical}`,
+      priceCurrency: 'ETB',
+      price: product.price,
+      availability: product.inStock
+        ? 'https://schema.org/InStock'
+        : 'https://schema.org/OutOfStock',
+    },
+    ...(product.reviewsCount > 0 && product.rating > 0
+      ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: Number(product.rating).toFixed(1),
+            reviewCount: Number(product.reviewsCount),
+          },
+        }
+      : {}),
+  }
+
+  const productBreadcrumb = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Shop', item: `${SITE_URL}/shop` },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: categoryLabel,
+        item: `${SITE_URL}/categories/${encodeURIComponent(product.category || 'habesha-kemis')}`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 4,
+        name: product.name,
+        item: `${SITE_URL}${productCanonical}`,
+      },
+    ],
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1A1A1A]">
+      <SEO
+        title={`${product.name} | ${categoryLabel} | IBTU`}
+        description={productDescription}
+        canonicalPath={productCanonical}
+        image={product.image}
+        type="product"
+        structuredData={[productSchema, productBreadcrumb]}
+      />
       {/* Announcement Bar */}
       <AnnouncementBar currentLang={currentLang} onLanguageChange={setCurrentLang} />
 

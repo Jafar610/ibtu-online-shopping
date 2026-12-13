@@ -16,6 +16,7 @@ import SearchOverlay from '../components/layout/SearchOverlay'
 import Footer from '../components/layout/Footer'
 import CartDrawer from '../components/cart/CartDrawer'
 import QuickViewModal from '../components/product/QuickViewModal'
+import SEO, { SITE_URL } from '../components/common/SEO'
 
 const CARE_SECTIONS = {
   shipping: {
@@ -149,6 +150,19 @@ export default function CustomerCarePage({ section = 'shipping' }) {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1A1A1A]">
+      <SEO
+        title={`${activeSection.title} | IBTU – ሀበሻን ጥበብ`}
+        description={activeSection.subtitle}
+        canonicalPath={activeSection.path}
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: activeSection.title, item: `${SITE_URL}${activeSection.path}` },
+          ],
+        }}
+      />
       <AnnouncementBar />
       <Navbar
         onOpenSearch={() => setIsSearchOpen(true)}

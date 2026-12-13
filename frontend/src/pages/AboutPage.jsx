@@ -10,6 +10,7 @@ import SearchOverlay from '../components/layout/SearchOverlay'
 import Footer from '../components/layout/Footer'
 import CartDrawer from '../components/cart/CartDrawer'
 import QuickViewModal from '../components/product/QuickViewModal'
+import SEO, { SITE_URL } from '../components/common/SEO'
 import traditionalClothes from '../assets/TraditionalClothes.jpg'
 import aboutTraditional from '../assets/AboutTraditional.jpg'
 
@@ -66,6 +67,19 @@ export default function AboutPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1A1A1A]">
+      <SEO
+        title="Our Story & Ethiopian Heritage | IBTU – ሀበሻን ጥበብ"
+        description="Learn how IBTU preserves Ethiopian handwoven Tibeb craftsmanship, Shemma cotton traditions, and modern Habesha fashion."
+        canonicalPath="/about"
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: 'About', item: `${SITE_URL}/about` },
+          ],
+        }}
+      />
       <AnnouncementBar currentLang={currentLang} onLanguageChange={setCurrentLang} />
 
       <Navbar

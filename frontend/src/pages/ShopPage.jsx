@@ -1,6 +1,7 @@
 import { useState, useMemo, useCallback, useEffect } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { useSearchParams, useParams } from 'react-router-dom'
 import { AlertCircle, RefreshCw } from 'lucide-react'
+import SEO, { SITE_URL } from '../components/common/SEO'
 
 import AnnouncementBar from '../components/layout/AnnouncementBar'
 import Navbar from '../components/layout/Navbar'
@@ -56,8 +57,9 @@ function addToRecentlyViewed(product) {
 }
 
 export default function ShopPage() {
+  const { slug: routeCategory } = useParams()
   const [searchParams, setSearchParams] = useSearchParams()
-  const urlCategory = searchParams.get('category')
+  const urlCategory = routeCategory || searchParams.get('category')
   const urlSearch = searchParams.get('search')
 
   const [currentLang, setCurrentLang] = useState('EN')
@@ -271,8 +273,52 @@ export default function ShopPage() {
       .filter(Boolean)
   }, [recentlyViewedIds, products])
 
+  const activeCategoryObj = useMemo(
+    () => categories.find((c) => (c.slug || String(c.id)) === selectedCategory) || null,
+    [categories, selectedCategory]
+  )
+
+  const shopSeoTitle = activeCategoryObj
+    ? `${activeCategoryObj.name} – Habesha & Ethiopian Fashion | IBTU`
+    : 'Shop Habesha Kemis, Ethiopian Traditional & Modern Clothing | IBTU'
+
+  const shopSeoDesc = activeCategoryObj?.description
+    ? `${activeCategoryObj.description} Shop authentic ${activeCategoryObj.name} online at IBTU.`
+    : 'Browse handwoven Habesha Kemis, Ethiopian traditional clothing, modern Habesha dresses, men’s collections, and accessories online at IBTU.'
+
+  const shopCanonical =
+    selectedCategory && selectedCategory !== 'all'
+      ? `/categories/${encodeURIComponent(selectedCategory)}`
+      : '/shop'
+
+  const shopBreadcrumb = {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+      { '@type': 'ListItem', position: 2, name: 'Shop', item: `${SITE_URL}/shop` },
+      ...(activeCategoryObj
+        ? [
+            {
+              '@type': 'ListItem',
+              position: 3,
+              name: activeCategoryObj.name,
+              item: `${SITE_URL}/categories/${encodeURIComponent(selectedCategory)}`,
+            },
+          ]
+        : []),
+    ],
+  }
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1A1A1A]">
+      <SEO
+        title={shopSeoTitle}
+        description={shopSeoDesc}
+        canonicalPath={shopCanonical}
+        image={activeCategoryObj?.image || undefined}
+        structuredData={shopBreadcrumb}
+      />
       {/* Announcement Bar */}
       <AnnouncementBar currentLang={currentLang} onLanguageChange={setCurrentLang} />
 

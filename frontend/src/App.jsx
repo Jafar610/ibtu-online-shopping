@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react'
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom'
 import { CartProvider, useCart } from './context/CartContext'
 import { WishlistProvider, useWishlist } from './context/WishlistContext'
@@ -7,60 +8,57 @@ import { LanguageProvider } from './context/LanguageContext'
 import ProtectedRoute from './routes/ProtectedRoute'
 
 import HomePage from './pages/HomePage'
-import ShopPage from './pages/ShopPage'
-import ProductDetailsPage from './pages/ProductDetailsPage'
-import AboutPage from './pages/AboutPage'
-import ContactPage from './pages/ContactPage'
-import WishlistPage from './pages/WishlistPage'
-import CartPage from './pages/CartPage'
-import CustomerCarePage from './pages/CustomerCarePage'
-import Login from './pages/auth/Login'
-import Register from './pages/auth/Register'
-import ForgotPassword from './pages/auth/ForgotPassword'
-import ResetPassword from './pages/auth/ResetPassword'
 
-// Customer Account Dashboard Pages (Phase 5 - Step 5)
-import AccountDashboard from './pages/customer/AccountDashboard'
-import ProfilePage from './pages/customer/ProfilePage'
-import AddressesPage from './pages/customer/AddressesPage'
-import OrdersPage from './pages/customer/OrdersPage'
-import OrderDetailsPage from './pages/customer/OrderDetailsPage'
-import OrderTrackingPage from './pages/customer/OrderTrackingPage'
-import CustomerWishlistPage from './pages/customer/CustomerWishlistPage'
+const ShopPage = lazy(() => import('./pages/ShopPage'))
+const ProductDetailsPage = lazy(() => import('./pages/ProductDetailsPage'))
+const AboutPage = lazy(() => import('./pages/AboutPage'))
+const ContactPage = lazy(() => import('./pages/ContactPage'))
+const WishlistPage = lazy(() => import('./pages/WishlistPage'))
+const CartPage = lazy(() => import('./pages/CartPage'))
+const CustomerCarePage = lazy(() => import('./pages/CustomerCarePage'))
+const Login = lazy(() => import('./pages/auth/Login'))
+const Register = lazy(() => import('./pages/auth/Register'))
+const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'))
+const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'))
 
-// Checkout & Payment Pages (Phase 5 - Step 6)
-import CheckoutPage from './pages/checkout/CheckoutPage'
-import PaymentPage from './pages/checkout/PaymentPage'
-import OrderConfirmationPage from './pages/checkout/OrderConfirmationPage'
+const AccountDashboard = lazy(() => import('./pages/customer/AccountDashboard'))
+const ProfilePage = lazy(() => import('./pages/customer/ProfilePage'))
+const AddressesPage = lazy(() => import('./pages/customer/AddressesPage'))
+const OrdersPage = lazy(() => import('./pages/customer/OrdersPage'))
+const OrderDetailsPage = lazy(() => import('./pages/customer/OrderDetailsPage'))
+const OrderTrackingPage = lazy(() => import('./pages/customer/OrderTrackingPage'))
+const CustomerWishlistPage = lazy(() => import('./pages/customer/CustomerWishlistPage'))
 
-// Admin Dashboard Pages (Phase 5 - Step 7, 8.1, 8.2, 8.3 & 8.4)
-import AdminDashboard from './pages/admin/AdminDashboard'
-import AdminProductsPage from './pages/admin/AdminProductsPage'
-import AdminCategoriesPage from './pages/admin/AdminCategoriesPage'
-import AdminInventoryPage from './pages/admin/AdminInventoryPage'
-import AdminInventoryMovementsPage from './pages/admin/AdminInventoryMovementsPage'
-import AdminOrdersPage from './pages/admin/AdminOrdersPage'
-import AdminOrderDetailsPage from './pages/admin/AdminOrderDetailsPage'
-import AdminPaymentsPage from './pages/admin/AdminPaymentsPage'
-import AdminPaymentDetailsPage from './pages/admin/AdminPaymentDetailsPage'
-import AdminShipmentsPage from './pages/admin/AdminShipmentsPage'
-import AdminShipmentDetailsPage from './pages/admin/AdminShipmentDetailsPage'
-import AdminCustomersPage from './pages/admin/AdminCustomersPage'
-import AdminCustomerDetailsPage from './pages/admin/AdminCustomerDetailsPage'
-import AdminReviewsPage from './pages/admin/AdminReviewsPage'
-import AdminReviewDetailsPage from './pages/admin/AdminReviewDetailsPage'
-import AdminMessagesPage from './pages/admin/AdminMessagesPage'
-import AdminMessageDetailsPage from './pages/admin/AdminMessageDetailsPage'
-// Admin Management Pages (Phase 5 - Step 8.5)
-import AdminCouponsPage from './pages/admin/AdminCouponsPage'
-import AdminUsersPage from './pages/admin/AdminUsersPage'
-import AdminUserDetailsPage from './pages/admin/AdminUserDetailsPage'
-import AdminRolesPage from './pages/admin/AdminRolesPage'
-import AdminRoleDetailsPage from './pages/admin/AdminRoleDetailsPage'
-import AdminReportsPage from './pages/admin/AdminReportsPage'
-import AdminSettingsPage from './pages/admin/AdminSettingsPage'
-import AdminAuditLogsPage from './pages/admin/AdminAuditLogsPage'
-import AdminNotFound from './pages/admin/AdminNotFound'
+const CheckoutPage = lazy(() => import('./pages/checkout/CheckoutPage'))
+const PaymentPage = lazy(() => import('./pages/checkout/PaymentPage'))
+const OrderConfirmationPage = lazy(() => import('./pages/checkout/OrderConfirmationPage'))
+
+const AdminDashboard = lazy(() => import('./pages/admin/AdminDashboard'))
+const AdminProductsPage = lazy(() => import('./pages/admin/AdminProductsPage'))
+const AdminCategoriesPage = lazy(() => import('./pages/admin/AdminCategoriesPage'))
+const AdminInventoryPage = lazy(() => import('./pages/admin/AdminInventoryPage'))
+const AdminInventoryMovementsPage = lazy(() => import('./pages/admin/AdminInventoryMovementsPage'))
+const AdminOrdersPage = lazy(() => import('./pages/admin/AdminOrdersPage'))
+const AdminOrderDetailsPage = lazy(() => import('./pages/admin/AdminOrderDetailsPage'))
+const AdminPaymentsPage = lazy(() => import('./pages/admin/AdminPaymentsPage'))
+const AdminPaymentDetailsPage = lazy(() => import('./pages/admin/AdminPaymentDetailsPage'))
+const AdminShipmentsPage = lazy(() => import('./pages/admin/AdminShipmentsPage'))
+const AdminShipmentDetailsPage = lazy(() => import('./pages/admin/AdminShipmentDetailsPage'))
+const AdminCustomersPage = lazy(() => import('./pages/admin/AdminCustomersPage'))
+const AdminCustomerDetailsPage = lazy(() => import('./pages/admin/AdminCustomerDetailsPage'))
+const AdminReviewsPage = lazy(() => import('./pages/admin/AdminReviewsPage'))
+const AdminReviewDetailsPage = lazy(() => import('./pages/admin/AdminReviewDetailsPage'))
+const AdminMessagesPage = lazy(() => import('./pages/admin/AdminMessagesPage'))
+const AdminMessageDetailsPage = lazy(() => import('./pages/admin/AdminMessageDetailsPage'))
+const AdminCouponsPage = lazy(() => import('./pages/admin/AdminCouponsPage'))
+const AdminUsersPage = lazy(() => import('./pages/admin/AdminUsersPage'))
+const AdminUserDetailsPage = lazy(() => import('./pages/admin/AdminUserDetailsPage'))
+const AdminRolesPage = lazy(() => import('./pages/admin/AdminRolesPage'))
+const AdminRoleDetailsPage = lazy(() => import('./pages/admin/AdminRoleDetailsPage'))
+const AdminReportsPage = lazy(() => import('./pages/admin/AdminReportsPage'))
+const AdminSettingsPage = lazy(() => import('./pages/admin/AdminSettingsPage'))
+const AdminAuditLogsPage = lazy(() => import('./pages/admin/AdminAuditLogsPage'))
+const AdminNotFound = lazy(() => import('./pages/admin/AdminNotFound'))
 
 import { CheckCircle2 } from 'lucide-react'
 
@@ -86,11 +84,21 @@ export default function App() {
           <WishlistProvider>
             <CheckoutProvider>
               <GlobalNotification />
-              <Routes>
+              <Suspense
+                fallback={
+                  <div className="min-h-screen flex items-center justify-center bg-[#F8F9FA] text-xs font-semibold text-gray-500">
+                    Loading...
+                  </div>
+                }
+              >
+                <Routes>
                 {/* Public Store Pages */}
                 <Route path="/" element={<HomePage />} />
                 <Route path="/shop" element={<ShopPage />} />
+                <Route path="/products" element={<ShopPage />} />
+                <Route path="/categories/:slug" element={<ShopPage />} />
                 <Route path="/product/:slug" element={<ProductDetailsPage />} />
+                <Route path="/products/:slug" element={<ProductDetailsPage />} />
                 <Route path="/about" element={<AboutPage />} />
                 <Route path="/contact" element={<ContactPage />} />
                 <Route path="/wishlist" element={<WishlistPage />} />
@@ -192,7 +200,7 @@ export default function App() {
                 />
 
                 {/* ==================================================== */}
-                {/* Admin Dashboard Routes (Phase 5 - Step 7 Foundation) */}
+                {/* Admin Dashboard Routes  */}
                 {/* ==================================================== */}
                 <Route
                   path="/admin"
@@ -245,7 +253,7 @@ export default function App() {
                   }
                 />
 
-                {/* Sales & Administration Routes (Admin Only - Phase 5 Step 8.3) */}
+                {/* Sales & Administration Routes (Admin Only) */}
                 <Route
                   path="/admin/orders"
                   element={
@@ -302,7 +310,7 @@ export default function App() {
                     </ProtectedRoute>
                   }
                 />
-                {/* Customers & Engagement Routes (Admin Only - Phase 5 Step 8.4) */}
+                {/* Customers & Engagement Routes (Admin Only) */}
                 <Route
                   path="/admin/customers"
                   element={
@@ -351,7 +359,7 @@ export default function App() {
                     </ProtectedRoute>
                   }
                 />
-                {/* Administration & System Routes (Admin Only - Phase 5 Step 8.5) */}
+                {/* Administration & System Routes (Admin Only) */}
                 <Route
                   path="/admin/users"
                   element={
@@ -421,7 +429,8 @@ export default function App() {
 
                 {/* Catch-all public fallback */}
                 <Route path="*" element={<HomePage />} />
-              </Routes>
+                </Routes>
+              </Suspense>
             </CheckoutProvider>
           </WishlistProvider>
         </CartProvider>

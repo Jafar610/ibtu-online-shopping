@@ -21,6 +21,7 @@ import SearchOverlay from '../components/layout/SearchOverlay'
 import Footer from '../components/layout/Footer'
 import CartDrawer from '../components/cart/CartDrawer'
 import QuickViewModal from '../components/product/QuickViewModal'
+import SEO, { SITE_URL } from '../components/common/SEO'
 import apiClient from '../services/api/apiClient'
 import { API_ENDPOINTS } from '../config/apiConfig'
 
@@ -143,6 +144,19 @@ export default function ContactPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1A1A1A]">
+      <SEO
+        title="Contact Us & FAQs | IBTU – ሀበሻን ጥበብ"
+        description="Contact IBTU customer support in Addis Ababa for Habesha Kemis sizing, custom tailoring, delivery, and order inquiries."
+        canonicalPath="/contact"
+        structuredData={{
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: [
+            { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+            { '@type': 'ListItem', position: 2, name: 'Contact', item: `${SITE_URL}/contact` },
+          ],
+        }}
+      />
       {/* 1. Announcement Bar */}
       <AnnouncementBar
         currentLang={currentLang}

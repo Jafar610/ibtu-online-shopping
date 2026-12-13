@@ -49,6 +49,7 @@ const adminCustomerRoutes = require('./routes/admin-customer.routes');
 const adminReviewRoutes = require('./routes/admin-review.routes');
 const adminContactMessageRoutes = require('./routes/admin-contact-message.routes');
 const AdminContactMessageController = require('./controllers/admin-contact-message.controller');
+const SitemapController = require('./controllers/sitemap.controller');
 
 
 // ─── Express App Instance ─────────────────────────────────────────────────────
@@ -149,6 +150,8 @@ app.use('/api/admin/customers', adminCustomerRoutes);
 app.use('/api/admin/reviews', adminReviewRoutes);
 app.post('/api/contact-messages', AdminContactMessageController.createPublicMessage);
 app.use('/api/admin/contact-messages', adminContactMessageRoutes);
+app.get('/api/catalog/sitemap.xml', SitemapController.getSitemap);
+app.get('/sitemap.xml', SitemapController.getSitemap);
 
 // 6. 404 Not Found Middleware (catches any unmatched route)
 app.use(notFoundMiddleware);

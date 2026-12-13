@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { ArrowLeft, Sparkles, ShieldCheck, Truck } from 'lucide-react'
 import leftSideImg from '../../assets/left-side-form-img.jpg'
 import logoImg from '../../assets/logo.jpg'
+import SEO from '../common/SEO'
 
 export default function AuthLayout({
   children,
@@ -9,6 +10,7 @@ export default function AuthLayout({
 }) {
   return (
     <div className="min-h-screen flex bg-[#F8F9FA] text-[#1A1A1A]">
+      <SEO noindex title="Account Access | IBTU" />
       {/* Left Column: Visual Brand Showcase (Desktop only) */}
       <div className="hidden lg:relative lg:flex lg:w-[48%] xl:w-[45%] flex-col justify-between p-10 xl:p-14 text-white overflow-hidden bg-[#103321]">
         {/* Background lifestyle image with forest green overlay */}

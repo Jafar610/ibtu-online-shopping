@@ -2,6 +2,7 @@ import { useState } from 'react'
 import AdminSidebar from './AdminSidebar'
 import AdminHeader from './AdminHeader'
 import AdminMobileMenu from './AdminMobileMenu'
+import SEO from '../common/SEO'
 
 export default function AdminLayout({ children }) {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
@@ -9,6 +10,7 @@ export default function AdminLayout({ children }) {
 
   return (
     <div className="min-h-screen flex bg-[#F8F9FA] text-[#1A1A1A] antialiased">
+      <SEO noindex title="Admin Dashboard | IBTU" />
       {/* 1. Desktop Fixed/Sticky Sidebar (>=lg) */}
       <div className="hidden lg:block shrink-0 sticky top-0 h-screen z-40">
         <AdminSidebar

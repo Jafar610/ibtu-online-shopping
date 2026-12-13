@@ -1,0 +1,15 @@
+User-agent: *
+Allow: /
+
+# Prevent crawling of private, transactional, and auth routes
+Disallow: /admin
+Disallow: /account
+Disallow: /cart
+Disallow: /checkout
+Disallow: /wishlist
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+
+Sitemap: https://ibtu-shop.jafarmohamed.com/sitemap.xml

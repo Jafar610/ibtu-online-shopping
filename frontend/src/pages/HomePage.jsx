@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import SEO, { SITE_URL, DEFAULT_OG_IMAGE } from '../components/common/SEO'
 import AnnouncementBar from '../components/layout/AnnouncementBar'
 import Navbar from '../components/layout/Navbar'
 import MobileMenu from '../components/layout/MobileMenu'
@@ -40,8 +41,42 @@ export default function HomePage() {
     navigate(`/shop?category=${encodeURIComponent(categorySlug)}`)
   }
 
+  const homeSchemas = [
+    {
+      '@context': 'https://schema.org',
+      '@type': 'Organization',
+      name: 'IBTU – ሀበሻን ጥበብ',
+      url: SITE_URL,
+      logo: DEFAULT_OG_IMAGE,
+      email: 'support@ibtu.com',
+      address: {
+        '@type': 'PostalAddress',
+        streetAddress: 'Bole Sub-City, Atlas Road',
+        addressLocality: 'Addis Ababa',
+        addressCountry: 'ET',
+      },
+    },
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebSite',
+      name: 'IBTU – ሀበሻን ጥበብ',
+      url: SITE_URL,
+      potentialAction: {
+        '@type': 'SearchAction',
+        target: `${SITE_URL}/shop?search={search_term_string}`,
+        'query-input': 'required name=search_term_string',
+      },
+    },
+  ]
+
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1A1A1A]">
+      <SEO
+        title="IBTU – Habesha Clothes and Ethiopian Traditional Clothing Online"
+        description="Discover beautiful Habesha Kemis, Ethiopian traditional clothing, and modern Habesha fashion at IBTU. Explore unique Ethiopian clothing collections and shop online."
+        canonicalPath="/"
+        structuredData={homeSchemas}
+      />
       {/* 1. Slim Announcement Bar */}
       <AnnouncementBar
         currentLang={currentLang}
