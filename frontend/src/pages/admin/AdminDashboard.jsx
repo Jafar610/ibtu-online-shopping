@@ -115,7 +115,7 @@ export default function AdminDashboard() {
               Welcome back, {user?.name || user?.firstName || 'Administrator'}!
             </h1>
             <p className="text-xs sm:text-sm text-gray-300 max-w-xl leading-relaxed">
-              Live overview of catalog, customer orders, payment verifications, and reviews for the IBTU platform.
+              Live overview of catalog, customer orders, payment verifications, and reviews for the EBTU platform.
             </p>
           </div>
 

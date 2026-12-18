@@ -45,10 +45,10 @@ export default function HomePage() {
     {
       '@context': 'https://schema.org',
       '@type': 'Organization',
-      name: 'IBTU – ሀበሻን ጥበብ',
+      name: 'EBTU – ሀበሻን ጥበብ',
       url: SITE_URL,
       logo: DEFAULT_OG_IMAGE,
-      email: 'support@ibtu.com',
+      email: 'support@ebtu.com',
       address: {
         '@type': 'PostalAddress',
         streetAddress: 'Bole Sub-City, Atlas Road',
@@ -59,7 +59,7 @@ export default function HomePage() {
     {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: 'IBTU – ሀበሻን ጥበብ',
+      name: 'EBTU – ሀበሻን ጥበብ',
       url: SITE_URL,
       potentialAction: {
         '@type': 'SearchAction',
@@ -72,8 +72,8 @@ export default function HomePage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1A1A1A]">
       <SEO
-        title="IBTU – Habesha Clothes and Ethiopian Traditional Clothing Online"
-        description="Discover beautiful Habesha Kemis, Ethiopian traditional clothing, and modern Habesha fashion at IBTU. Explore unique Ethiopian clothing collections and shop online."
+        title="EBTU – Habesha Clothes and Ethiopian Traditional Clothing Online"
+        description="Discover beautiful Habesha Kemis, Ethiopian traditional clothing, and modern Habesha fashion at EBTU. Explore unique Ethiopian clothing collections and shop online."
         canonicalPath="/"
         structuredData={homeSchemas}
       />
@@ -110,7 +110,7 @@ export default function HomePage() {
         {/* 6. Promotional Heritage Banner */}
         <PromotionalBanner onExplore={handleShopClick} />
 
-        {/* 8. Why Choose ibtu Section */}
+        {/* 8. Why Choose ebtu Section */}
         <WhyChooseUs />
 
         {/* 9. Newsletter Subscription Section */}

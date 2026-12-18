@@ -31,7 +31,7 @@ export default function AccountDropdown({ isOpen, onClose }) {
     } else {
       const parts = name.trim().split(' ')
       const firstName = parts[0] || 'Customer'
-      const lastName = parts.slice(1).join(' ') || 'ibtu'
+      const lastName = parts.slice(1).join(' ') || 'ebtu'
       const res = await register({
         firstName,
         lastName,
@@ -70,7 +70,7 @@ export default function AccountDropdown({ isOpen, onClose }) {
             </div>
             <div>
               <h3 className="text-sm font-bold text-[#103321]">
-                {isAuthenticated ? (user.name || user.firstName) : 'Welcome to ibtu'}
+                {isAuthenticated ? (user.name || user.firstName) : 'Welcome to ebtu'}
               </h3>
               <p className="text-[11px] text-gray-500">
                 {isAuthenticated ? user.email : 'ሀበሻን ጥበብ የፋሽን መድረክ'}
@@ -207,7 +207,7 @@ export default function AccountDropdown({ isOpen, onClose }) {
                 {submitting
                   ? 'Processing...'
                   : activeTab === 'login'
-                  ? 'Sign In to ibtu'
+                  ? 'Sign In to ebtu'
                   : 'Create Free Account'}
               </Button>
             </form>

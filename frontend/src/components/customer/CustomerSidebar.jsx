@@ -110,7 +110,7 @@ export default function CustomerSidebar({ onCloseMobile }) {
                 {displayName}
               </h3>
               <p className="text-[11px] text-white/70 truncate">
-                {user?.email || 'customer@ibtu.com'}
+                {user?.email || 'customer@ebtu.com'}
               </p>
             </div>
           </div>

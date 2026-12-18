@@ -78,7 +78,7 @@ export default function AdminHeader({
         {/* Live System Badge */}
         <div className="hidden sm:flex items-center gap-2 pl-2 border-l border-gray-100">
           <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-          <span className="text-xs font-bold text-gray-700">IBTU Control Console</span>
+          <span className="text-xs font-bold text-gray-700">EBTU Control Console</span>
         </div>
       </div>
 
@@ -130,7 +130,7 @@ export default function AdminHeader({
                   {displayName}
                 </span>
                 <span className="text-[11px] text-gray-400 block truncate">
-                  {user?.email || 'admin@ibtu.com'}
+                  {user?.email || 'admin@ebtu.com'}
                 </span>
                 <span className="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-[#95C623]/20 text-[#103321]">
                   Role: {roleName}

@@ -36,8 +36,8 @@ export default function AdminSettingsPage() {
 
   const [storeSettings, setStoreSettings] = useState({
     general: {
-      store_name: 'IBTU Cultural Fashion',
-      store_email: 'support@ibtu.com',
+      store_name: 'EBTU Cultural Fashion',
+      store_email: 'support@ebtu.com',
       store_phone: '+251 11 000 0000',
       address: 'Bole, Addis Ababa, Ethiopia',
       currency: 'ETB',

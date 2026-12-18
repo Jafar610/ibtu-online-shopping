@@ -18,7 +18,7 @@ export default function AIChatDrawer({ isOpen, onClose, onQuickView }) {
     {
       id: 'msg-welcome',
       sender: 'ai',
-      text: "Selam! I'm your ibtu Fashion Advisor & AI Stylist. 🌿 How can I help you discover authentic Ethiopian fashion today?",
+      text: "Selam! I'm your ebtu Fashion Advisor & AI Stylist. 🌿 How can I help you discover authentic Ethiopian fashion today?",
       suggestions: [
         'Help me choose an outfit.',
         'What sizes are available?',
@@ -94,7 +94,7 @@ export default function AIChatDrawer({ isOpen, onClose, onQuickView }) {
         newSuggestions = ['Help me choose an outfit.', 'What sizes are available?']
       } else {
         replyText =
-          `I'd love to help you with "${userText}"! At ibtu, we handcraft premium Habesha Kemis, men's cultural suits, artisan shawls, and jewelry. Here are some of our top rated items:`
+          `I'd love to help you with "${userText}"! At ebtu, we handcraft premium Habesha Kemis, men's cultural suits, artisan shawls, and jewelry. Here are some of our top rated items:`
         matchingProducts = products.slice(0, 2)
         newSuggestions = [
           'Help me choose an outfit.',
@@ -127,7 +127,7 @@ export default function AIChatDrawer({ isOpen, onClose, onQuickView }) {
           className="flex items-center gap-2 bg-[#103321] text-white px-4 py-3 rounded-2xl shadow-2xl border border-[#95C623]/30 hover:border-[#95C623] cursor-pointer"
         >
           <Sparkles className="w-4 h-4 text-[#95C623]" />
-          <span className="text-xs font-bold">ibtu AI Assistant (Minimized)</span>
+          <span className="text-xs font-bold">ebtu AI Assistant (Minimized)</span>
         </button>
       </div>
     )
@@ -151,7 +151,7 @@ export default function AIChatDrawer({ isOpen, onClose, onQuickView }) {
             </div>
             <div>
               <div className="flex items-center gap-1.5">
-                <h3 className="font-serif font-bold text-sm">ibtu AI Stylist</h3>
+                <h3 className="font-serif font-bold text-sm">ebtu AI Stylist</h3>
                 <span className="w-2 h-2 rounded-full bg-[#95C623] animate-pulse" />
               </div>
               <p className="text-[11px] text-[#95C623]">Ethiopian Fashion Advisor • Online</p>
@@ -331,7 +331,7 @@ export default function AIChatDrawer({ isOpen, onClose, onQuickView }) {
             </button>
           </form>
           <div className="flex items-center justify-between text-[10px] text-gray-400 mt-1.5 px-2">
-            <span>Powered by ibtu Fashion Intelligence</span>
+            <span>Powered by ebtu Fashion Intelligence</span>
             <span className="text-[#95C623] font-medium">Gemini Ready</span>
           </div>
         </div>

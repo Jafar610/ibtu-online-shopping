@@ -98,7 +98,7 @@ export default function AccountDashboard() {
   return (
     <CustomerLayout
       title="Customer Account Overview"
-      subtitle="Welcome to your personal IBTU cultural shopping sanctuary."
+      subtitle="Welcome to your personal EBTU cultural shopping sanctuary."
       breadcrumbs={[]}
     >
       <div className="space-y-8">

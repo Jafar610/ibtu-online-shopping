@@ -155,7 +155,7 @@ export default function PaymentInstructions() {
                 <strong>Bank Name:</strong> {config.bank_name || 'Commercial Bank of Ethiopia'}
               </p>
               <p>
-                <strong>Account Holder:</strong> {config.account_name || 'IBTU Habeshan Tibeb Plc'}
+                <strong>Account Holder:</strong> {config.account_name || 'EBTU Habeshan Tibeb Plc'}
               </p>
               <p>
                 <strong>Account Number:</strong>{' '}

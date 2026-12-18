@@ -9,7 +9,7 @@ export default function ProfilePage() {
   const [formData, setFormData] = useState({
     firstName: user?.firstName || (user?.name ? user.name.split(' ')[0] : 'Almaz'),
     lastName: user?.lastName || (user?.name ? user.name.split(' ').slice(1).join(' ') : 'Bekele'),
-    email: user?.email || 'almaz.bekele@ibtu.com',
+    email: user?.email || 'almaz.bekele@ebtu.com',
     phone: user?.phone || '+251 91 122 3344',
   })
 

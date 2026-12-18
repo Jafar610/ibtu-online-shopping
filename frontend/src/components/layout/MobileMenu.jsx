@@ -64,7 +64,7 @@ export default function MobileMenu({
             <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-[#95C623] bg-white flex items-center justify-center p-0.5">
               <img
                 src="/src/assets/logo.jpg"
-                alt="ibtu logo"
+                alt="ebtu logo"
                 className="w-full h-full object-cover rounded-full"
                 onError={(e) => {
                   e.target.style.display = 'none'
@@ -73,7 +73,7 @@ export default function MobileMenu({
             </div>
             <div>
               <span className="font-sans text-xl font-extrabold tracking-tight text-white block">
-                ibtu
+                ebtu
               </span>
               <span className="text-[10px] text-[#95C623] tracking-widest font-medium uppercase">
                 ሀበሻን ጥበብ
@@ -276,7 +276,7 @@ export default function MobileMenu({
             onClick={onClose}
             className="flex items-center justify-between py-3 px-3 rounded-xl hover:bg-white/10 text-sm font-semibold text-white hover:text-[#95C623] transition-colors"
           >
-            <span>Why Choose ibtu</span>
+            <span>Why Choose ebtu</span>
             <ChevronRight className="w-4 h-4 text-white/40" />
           </a>
 

@@ -68,8 +68,8 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1A1A1A]">
       <SEO
-        title="Our Story & Ethiopian Heritage | IBTU – ሀበሻን ጥበብ"
-        description="Learn how IBTU preserves Ethiopian handwoven Tibeb craftsmanship, Shemma cotton traditions, and modern Habesha fashion."
+        title="Our Story & Ethiopian Heritage | EBTU – ሀበሻን ጥበብ"
+        description="Learn how EBTU preserves Ethiopian handwoven Tibeb craftsmanship, Shemma cotton traditions, and modern Habesha fashion."
         canonicalPath="/about"
         structuredData={{
           '@context': 'https://schema.org',
@@ -105,7 +105,7 @@ export default function AboutPage() {
 
           <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
             <span className="inline-block text-xs font-bold uppercase tracking-widest text-[#95C623] bg-[#95C623]/15 px-4 py-1.5 rounded-full border border-[#95C623]/30">
-              About IBTU · ሀበሻን ጥበብ
+              About EBTU · ሀበሻን ጥበብ
             </span>
 
             <h1 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
@@ -114,7 +114,7 @@ export default function AboutPage() {
             </h1>
 
             <p className="text-base sm:text-lg text-white/80 leading-relaxed max-w-2xl mx-auto">
-              IBTU brings together the beauty of Ethiopian traditional clothing and contemporary
+              EBTU brings together the beauty of Ethiopian traditional clothing and contemporary
               fashion, helping customers express their identity through carefully selected styles.
             </p>
 
@@ -155,7 +155,7 @@ export default function AboutPage() {
                 </h2>
                 <div className="space-y-4 text-gray-600 text-sm sm:text-base leading-relaxed">
                   <p>
-                    IBTU (ሀበሻን ጥበብ) was born from a simple yet powerful idea: to make Ethiopia's
+                    EBTU (ሀበሻን ጥበብ) was born from a simple yet powerful idea: to make Ethiopia's
                     extraordinary clothing tradition accessible to everyone. The name itself — meaning
                     "Ethiopian Craft" — reflects our deepest commitment.
                   </p>
@@ -263,7 +263,7 @@ export default function AboutPage() {
                 What Drives Everything We Do
               </h2>
               <p className="text-gray-500 text-sm max-w-xl mx-auto">
-                Every decision at IBTU is guided by these six values — from the products we select to
+                Every decision at EBTU is guided by these six values — from the products we select to
                 the way we treat our customers.
               </p>
             </div>

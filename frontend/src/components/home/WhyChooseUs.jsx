@@ -37,8 +37,8 @@ export default function WhyChooseUs() {
     <section id="why-choose-us" className="py-16 sm:py-24 bg-white relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <SectionHeading
-          tag="The ibtu Promise"
-          title="Why Choose ibtu?"
+          tag="The ebtu Promise"
+          title="Why Choose ebtu?"
           amharicTitle="ለምን ኢብቱን ይመርጣሉ?"
           description="We take pride in preserving Ethiopian culture while delivering a world-class luxury shopping experience."
         />

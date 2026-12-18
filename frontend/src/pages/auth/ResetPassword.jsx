@@ -77,12 +77,12 @@ export default function ResetPassword() {
   }
 
   return (
-    <AuthLayout subtitle="Set a secure new password for your ibtu account to continue shopping premium Ethiopian traditional & modern fashion.">
+    <AuthLayout subtitle="Set a secure new password for your ebtu account to continue shopping premium Ethiopian traditional & modern fashion.">
       <div className="space-y-6">
-        {/* Header with IBTU Logo */}
+        {/* Header with EBTU Logo */}
         <div className="text-center space-y-2">
           <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#95C623] bg-white p-0.5 mx-auto shadow-xs">
-            <img src={logoImg} alt="ibtu logo" className="w-full h-full object-cover rounded-full" />
+            <img src={logoImg} alt="ebtu logo" className="w-full h-full object-cover rounded-full" />
           </div>
           <div>
             <h1 className="font-serif text-2xl font-bold text-[#103321]">

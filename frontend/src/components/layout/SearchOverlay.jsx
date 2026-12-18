@@ -88,7 +88,7 @@ export default function SearchOverlay({ isOpen, onClose, onSelectProduct }) {
       <div className="max-w-4xl w-full mx-auto px-4 pt-8 pb-4">
         <div className="flex items-center justify-between pb-6 border-b border-white/15">
           <div className="flex items-center gap-2">
-            <span className="text-[#95C623] font-bold text-lg font-serif">ibtu</span>
+            <span className="text-[#95C623] font-bold text-lg font-serif">ebtu</span>
             <span className="text-white/40">/</span>
             <span className="text-xs text-white/70 uppercase tracking-widest">
               Search Collection

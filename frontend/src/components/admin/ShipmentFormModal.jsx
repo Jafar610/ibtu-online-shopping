@@ -61,7 +61,7 @@ export default function ShipmentFormModal({
     setCourierName(name)
     const phoneMap = {
       'Ethio Post Express': '+251 11 551 0422',
-      'IBTU Direct Logistics': '+251 91 100 2233',
+      'EBTU Direct Logistics': '+251 91 100 2233',
       'Tikur Abay Express': '+251 11 123 4567',
       'EMS Ethiopia': '+251 11 551 2929',
     }
@@ -183,7 +183,7 @@ export default function ShipmentFormModal({
                 className="w-full px-3 py-2.5 rounded-xl border border-gray-200 text-xs bg-white font-medium text-gray-800 outline-none focus:border-[#95C623]"
               >
                 <option value="Ethio Post Express">Ethio Post Express</option>
-                <option value="IBTU Direct Logistics">IBTU Direct Logistics</option>
+                <option value="EBTU Direct Logistics">EBTU Direct Logistics</option>
                 <option value="Tikur Abay Express">Tikur Abay Express</option>
                 <option value="EMS Ethiopia">EMS Ethiopia</option>
               </select>

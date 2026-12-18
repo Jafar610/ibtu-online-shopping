@@ -145,8 +145,8 @@ export default function ContactPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1A1A1A]">
       <SEO
-        title="Contact Us & FAQs | IBTU – ሀበሻን ጥበብ"
-        description="Contact IBTU customer support in Addis Ababa for Habesha Kemis sizing, custom tailoring, delivery, and order inquiries."
+        title="Contact Us & FAQs | EBTU – ሀበሻን ጥበብ"
+        description="Contact EBTU customer support in Addis Ababa for Habesha Kemis sizing, custom tailoring, delivery, and order inquiries."
         canonicalPath="/contact"
         structuredData={{
           '@context': 'https://schema.org',
@@ -264,7 +264,7 @@ export default function ContactPage() {
                         Email Inquiries
                       </h3>
                       <p className="text-sm font-semibold text-gray-900">
-                        support@ibtu.com
+                        support@ebtu.com
                       </p>
                       <p className="text-xs text-gray-600">
                         Average response time: within 24 hours
@@ -625,7 +625,7 @@ export default function ContactPage() {
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-xl mx-auto mb-8">
               <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#103321]">
-                Explore More of IBTU
+                Explore More of EBTU
               </h3>
               <p className="text-xs sm:text-sm text-gray-600 mt-1">
                 Continue browsing our cultural collections or discover the artisan story behind our heritage fashion.

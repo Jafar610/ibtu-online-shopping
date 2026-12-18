@@ -84,7 +84,7 @@ export default function CartPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1A1A1A]">
-      <SEO noindex title="Shopping Cart | IBTU" />
+      <SEO noindex title="Shopping Cart | EBTU" />
       {/* 1. Announcement Bar */}
       <AnnouncementBar
         currentLang={currentLang}

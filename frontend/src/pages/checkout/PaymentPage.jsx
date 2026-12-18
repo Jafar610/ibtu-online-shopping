@@ -152,7 +152,7 @@ export default function PaymentPage() {
                   <span>Transparent Ethiopian E-Commerce</span>
                 </div>
                 <p className="text-[11px] leading-relaxed">
-                  Prices, discounts, inventory reservations, and shipping calculations are verified securely on the IBTU server.
+                  Prices, discounts, inventory reservations, and shipping calculations are verified securely on the EBTU server.
                 </p>
               </div>
             </div>

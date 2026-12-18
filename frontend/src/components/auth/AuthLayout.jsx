@@ -10,7 +10,7 @@ export default function AuthLayout({
 }) {
   return (
     <div className="min-h-screen flex bg-[#F8F9FA] text-[#1A1A1A]">
-      <SEO noindex title="Account Access | IBTU" />
+      <SEO noindex title="Account Access | EBTU" />
       {/* Left Column: Visual Brand Showcase (Desktop only) */}
       <div className="hidden lg:relative lg:flex lg:w-[48%] xl:w-[45%] flex-col justify-between p-10 xl:p-14 text-white overflow-hidden bg-[#103321]">
         {/* Background lifestyle image with forest green overlay */}
@@ -39,12 +39,12 @@ export default function AuthLayout({
         <div className="relative z-10 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-3 group">
             <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-[#95C623] bg-white p-0.5 transition-transform duration-300 group-hover:scale-105">
-              <img src={logoImg} alt="ibtu logo" className="w-full h-full object-cover rounded-full" />
+              <img src={logoImg} alt="ebtu logo" className="w-full h-full object-cover rounded-full" />
             </div>
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="font-sans text-2xl font-extrabold tracking-tight text-white leading-none">
-                  ibtu
+                  ebtu
                 </span>
                 <span className="w-1.5 h-1.5 rounded-full bg-[#95C623]" />
               </div>
@@ -104,7 +104,7 @@ export default function AuthLayout({
 
         {/* Bottom: Copyright */}
         <div className="relative z-10 text-xs text-white/40 pt-4 border-t border-white/10 flex justify-between">
-          <span>© 2026 ibtu (ሀበሻን ጥበብ). All rights reserved.</span>
+          <span>© 2026 ebtu (ሀበሻን ጥበብ). All rights reserved.</span>
           <span>Addis Ababa, Ethiopia</span>
         </div>
       </div>
@@ -115,10 +115,10 @@ export default function AuthLayout({
         <div className="flex items-center justify-between pb-6 lg:hidden">
           <Link to="/" className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-full overflow-hidden border-2 border-[#95C623] bg-white p-0.5">
-              <img src={logoImg} alt="ibtu logo" className="w-full h-full object-cover rounded-full" />
+              <img src={logoImg} alt="ebtu logo" className="w-full h-full object-cover rounded-full" />
             </div>
             <div className="flex items-center gap-1">
-              <span className="font-sans text-xl font-extrabold text-[#103321]">ibtu</span>
+              <span className="font-sans text-xl font-extrabold text-[#103321]">ebtu</span>
               <span className="w-1.5 h-1.5 rounded-full bg-[#95C623]" />
             </div>
           </Link>
@@ -150,7 +150,7 @@ export default function AuthLayout({
             <span>•</span>
             <span className="cursor-pointer hover:text-[#103321]">Terms of Service</span>
           </div>
-          <p>© 2026 ibtu. Proudly celebrating Ethiopian heritage.</p>
+          <p>© 2026 ebtu. Proudly celebrating Ethiopian heritage.</p>
         </div>
       </div>
     </div>

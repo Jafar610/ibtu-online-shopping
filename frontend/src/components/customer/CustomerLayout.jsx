@@ -24,7 +24,7 @@ export default function CustomerLayout({
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1A1A1A]">
-      <SEO noindex title={title ? `${title} | My Account | IBTU` : 'My Account | IBTU'} />
+      <SEO noindex title={title ? `${title} | My Account | EBTU` : 'My Account | EBTU'} />
       {/* 1. Slim Announcement Bar */}
       <AnnouncementBar
         currentLang={currentLang}

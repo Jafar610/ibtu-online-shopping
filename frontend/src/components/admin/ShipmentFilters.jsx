@@ -73,7 +73,7 @@ export default function ShipmentFilters({
           >
             <option value="all">All Couriers</option>
             <option value="Ethio Post Express">Ethio Post Express</option>
-            <option value="IBTU Direct Logistics">IBTU Direct Logistics</option>
+            <option value="EBTU Direct Logistics">EBTU Direct Logistics</option>
             <option value="Tikur Abay Express">Tikur Abay Express</option>
             <option value="EMS Ethiopia">EMS Ethiopia</option>
           </select>

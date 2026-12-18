@@ -180,7 +180,7 @@ export default function UserFormModal({
                 type="email"
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="staff.name@ibtu.com"
+                placeholder="staff.name@ebtu.com"
                 disabled={isEdit}
                 className={`w-full pl-9 pr-3 py-2 text-sm border rounded-lg focus:outline-none focus:ring-2 ${
                   isEdit ? 'bg-gray-100 text-gray-500 cursor-not-allowed border-gray-200' : ''

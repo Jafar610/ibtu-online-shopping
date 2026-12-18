@@ -57,7 +57,7 @@ const CARE_SECTIONS = {
     details: [
       {
         heading: 'How to Request a Return or Exchange',
-        body: 'Contact our support team via the Contact Us page or at support@ibtu.com with your order number (e.g., ORD-...) and the reason for exchange or return.',
+        body: 'Contact our support team via the Contact Us page or at support@ebtu.com with your order number (e.g., ORD-...) and the reason for exchange or return.',
       },
       {
         heading: 'Refund Processing',
@@ -92,7 +92,7 @@ const CARE_SECTIONS = {
     key: 'privacy',
     path: '/privacy',
     title: 'Privacy Policy',
-    subtitle: 'How ibtu (ሀበሻን ጥበብ) collects, protects, and uses your personal information.',
+    subtitle: 'How ebtu (ሀበሻን ጥበብ) collects, protects, and uses your personal information.',
     icon: ShieldCheck,
     highlights: [
       'We only collect information required to fulfill orders, deliveries, and customer support.',
@@ -107,7 +107,7 @@ const CARE_SECTIONS = {
       },
       {
         heading: 'Your Rights & Control',
-        body: 'You may request access to, correction of, or deletion of your account data at any time by contacting support@ibtu.com.',
+        body: 'You may request access to, correction of, or deletion of your account data at any time by contacting support@ebtu.com.',
       },
     ],
   },
@@ -115,7 +115,7 @@ const CARE_SECTIONS = {
     key: 'terms',
     path: '/terms',
     title: 'Terms & Conditions',
-    subtitle: 'Guidelines governing purchases, payments, and use of the ibtu online storefront.',
+    subtitle: 'Guidelines governing purchases, payments, and use of the ebtu online storefront.',
     icon: FileText,
     highlights: [
       'All prices are listed in Ethiopian Birr (ETB) unless otherwise indicated.',
@@ -130,7 +130,7 @@ const CARE_SECTIONS = {
       },
       {
         heading: 'Intellectual Property',
-        body: 'All ibtu brand assets, product photography, and original design content remain the property of ibtu (ሀበሻን ጥበብ).',
+        body: 'All ebtu brand assets, product photography, and original design content remain the property of ebtu (ሀበሻን ጥበብ).',
       },
     ],
   },
@@ -151,7 +151,7 @@ export default function CustomerCarePage({ section = 'shipping' }) {
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1A1A1A]">
       <SEO
-        title={`${activeSection.title} | IBTU – ሀበሻን ጥበብ`}
+        title={`${activeSection.title} | EBTU – ሀበሻን ጥበብ`}
         description={activeSection.subtitle}
         canonicalPath={activeSection.path}
         structuredData={{

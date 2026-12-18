@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-export const SITE_NAME = 'IBTU – ሀበሻን ጥበብ'
+export const SITE_NAME = 'EBTU – ሀበሻን ጥበብ'
 export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://ibtu-shop.jafarmohamed.com').replace(/\/+$/, '')
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/logo.jpg`
 
@@ -36,10 +36,10 @@ export default function SEO({
   structuredData = null,
 }) {
   useEffect(() => {
-    const fullTitle = title || 'IBTU – Habesha Clothes and Ethiopian Traditional Clothing Online'
+    const fullTitle = title || 'EBTU – Habesha Clothes and Ethiopian Traditional Clothing Online'
     const metaDesc =
       description ||
-      'Discover beautiful Habesha Kemis, Ethiopian traditional clothing, and modern Habesha fashion at IBTU. Explore unique Ethiopian clothing collections and shop online.'
+      'Discover beautiful Habesha Kemis, Ethiopian traditional clothing, and modern Habesha fashion at EBTU. Explore unique Ethiopian clothing collections and shop online.'
     const canonicalUrl = canonicalPath
       ? `${SITE_URL}${canonicalPath.startsWith('/') ? canonicalPath : `/${canonicalPath}`}`
       : `${SITE_URL}${window.location.pathname}`

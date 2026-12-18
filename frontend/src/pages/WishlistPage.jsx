@@ -94,7 +94,7 @@ export default function WishlistPage() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1A1A1A]">
-      <SEO noindex title="My Wishlist | IBTU" />
+      <SEO noindex title="My Wishlist | EBTU" />
       {/* 1. Announcement Bar */}
       <AnnouncementBar
         currentLang={currentLang}

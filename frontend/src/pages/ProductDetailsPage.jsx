@@ -310,7 +310,7 @@ export default function ProductDetailsPage() {
   if (isLoading) {
     return (
       <div className="min-h-screen flex flex-col bg-[#F8F9FA]">
-        <SEO noindex title="Product Not Found | IBTU" />
+        <SEO noindex title="Product Not Found | EBTU" />
         <AnnouncementBar currentLang={currentLang} onLanguageChange={setCurrentLang} />
         <Navbar
           onOpenSearch={() => setIsSearchOpen(true)}
@@ -330,7 +330,7 @@ export default function ProductDetailsPage() {
   if (error || !product) {
     return (
       <div className="min-h-screen flex flex-col bg-[#F8F9FA]">
-        <SEO noindex title="Product Not Found | IBTU" />
+        <SEO noindex title="Product Not Found | EBTU" />
         <AnnouncementBar currentLang={currentLang} onLanguageChange={setCurrentLang} />
         <Navbar
           onOpenSearch={() => setIsSearchOpen(true)}
@@ -366,7 +366,7 @@ export default function ProductDetailsPage() {
   const productDescription =
     product.shortDescription ||
     (product.description ? product.description.slice(0, 155) : '') ||
-    `Shop ${product.name} in ${categoryLabel} at IBTU – authentic Ethiopian and Habesha fashion.`
+    `Shop ${product.name} in ${categoryLabel} at EBTU – authentic Ethiopian and Habesha fashion.`
 
   const productSchema = {
     '@context': 'https://schema.org',
@@ -378,7 +378,7 @@ export default function ProductDetailsPage() {
     category: categoryLabel,
     brand: {
       '@type': 'Brand',
-      name: 'IBTU – ሀበሻን ጥበብ',
+      name: 'EBTU – ሀበሻን ጥበብ',
     },
     offers: {
       '@type': 'Offer',
@@ -424,7 +424,7 @@ export default function ProductDetailsPage() {
   return (
     <div className="min-h-screen flex flex-col bg-[#F8F9FA] text-[#1A1A1A]">
       <SEO
-        title={`${product.name} | ${categoryLabel} | IBTU`}
+        title={`${product.name} | ${categoryLabel} | EBTU`}
         description={productDescription}
         canonicalPath={productCanonical}
         image={product.image}

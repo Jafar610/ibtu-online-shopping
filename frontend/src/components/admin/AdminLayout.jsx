@@ -10,7 +10,7 @@ export default function AdminLayout({ children }) {
 
   return (
     <div className="min-h-screen flex bg-[#F8F9FA] text-[#1A1A1A] antialiased">
-      <SEO noindex title="Admin Dashboard | IBTU" />
+      <SEO noindex title="Admin Dashboard | EBTU" />
       {/* 1. Desktop Fixed/Sticky Sidebar (>=lg) */}
       <div className="hidden lg:block shrink-0 sticky top-0 h-screen z-40">
         <AdminSidebar
@@ -42,7 +42,7 @@ export default function AdminLayout({ children }) {
         {/* Admin Footer */}
         <footer className="h-12 border-t border-gray-100 bg-white px-6 flex items-center justify-between text-[11px] text-gray-400">
           <div className="flex items-center gap-2">
-            <span>© {new Date().getFullYear()} IBTU E-Commerce Platform</span>
+            <span>© {new Date().getFullYear()} EBTU E-Commerce Platform</span>
             <span>•</span>
             <span className="font-serif">ሀበሻን ጥበብ የፋሽን መድረክ</span>
           </div>

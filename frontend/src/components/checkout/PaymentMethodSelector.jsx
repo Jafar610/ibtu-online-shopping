@@ -25,7 +25,7 @@ const PAYMENT_METHODS = [
     name: 'Direct Bank Transfer',
     amharicName: 'የባንክ ሂሳብ ዝውውር',
     badge: 'Account Transfer',
-    description: 'Direct transfer to IBTU official business accounts via CBE or Awash Bank.',
+    description: 'Direct transfer to EBTU official business accounts via CBE or Awash Bank.',
     icon: Building2,
     enabled: true,
   },

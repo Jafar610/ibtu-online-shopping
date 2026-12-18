@@ -104,7 +104,7 @@ export default function AdminSidebar({ isCollapsed = false, onCloseMobile }) {
           {!isCollapsed && (
             <div className="min-w-0">
               <span className="font-serif font-extrabold text-base tracking-tight text-white block leading-tight">
-                IBTU <span className="text-[#95C623] font-sans text-xs">Admin</span>
+                EBTU <span className="text-[#95C623] font-sans text-xs">Admin</span>
               </span>
               <span className="text-[10px] text-gray-300 font-serif block truncate">
                 ሀበሻን ጥበብ Control Panel

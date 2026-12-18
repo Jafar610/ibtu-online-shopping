@@ -116,7 +116,7 @@ export default function Register() {
     if (result.success) {
       setNotification({
         type: 'success',
-        message: `Account created successfully! Welcome to ibtu, ${result.user?.firstName || 'Customer'}! Redirecting...`,
+        message: `Account created successfully! Welcome to ebtu, ${result.user?.firstName || 'Customer'}! Redirecting...`,
       })
       setTimeout(() => {
         navigate('/account', { replace: true })
@@ -143,19 +143,19 @@ export default function Register() {
   }
 
   return (
-    <AuthLayout subtitle="Create your free ibtu customer account to enjoy tailored recommendations, track cultural orders, and access exclusive collection launches.">
+    <AuthLayout subtitle="Create your free ebtu customer account to enjoy tailored recommendations, track cultural orders, and access exclusive collection launches.">
       <div className="space-y-6">
-        {/* Header with IBTU Logo */}
+        {/* Header with EBTU Logo */}
         <div className="text-center space-y-2">
           <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#95C623] bg-white p-0.5 mx-auto shadow-xs">
-            <img src={logoImg} alt="ibtu logo" className="w-full h-full object-cover rounded-full" />
+            <img src={logoImg} alt="ebtu logo" className="w-full h-full object-cover rounded-full" />
           </div>
           <div>
             <h1 className="font-serif text-2xl font-bold text-[#103321]">
               Create Customer Account
             </h1>
             <p className="text-xs text-gray-500 mt-1">
-              Join the ibtu family and celebrate Ethiopian heritage with style.
+              Join the ebtu family and celebrate Ethiopian heritage with style.
             </p>
           </div>
         </div>

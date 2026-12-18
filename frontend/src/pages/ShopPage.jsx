@@ -279,12 +279,12 @@ export default function ShopPage() {
   )
 
   const shopSeoTitle = activeCategoryObj
-    ? `${activeCategoryObj.name} – Habesha & Ethiopian Fashion | IBTU`
-    : 'Shop Habesha Kemis, Ethiopian Traditional & Modern Clothing | IBTU'
+    ? `${activeCategoryObj.name} – Habesha & Ethiopian Fashion | EBTU`
+    : 'Shop Habesha Kemis, Ethiopian Traditional & Modern Clothing | EBTU'
 
   const shopSeoDesc = activeCategoryObj?.description
-    ? `${activeCategoryObj.description} Shop authentic ${activeCategoryObj.name} online at IBTU.`
-    : 'Browse handwoven Habesha Kemis, Ethiopian traditional clothing, modern Habesha dresses, men’s collections, and accessories online at IBTU.'
+    ? `${activeCategoryObj.description} Shop authentic ${activeCategoryObj.name} online at EBTU.`
+    : 'Browse handwoven Habesha Kemis, Ethiopian traditional clothing, modern Habesha dresses, men’s collections, and accessories online at EBTU.'
 
   const shopCanonical =
     selectedCategory && selectedCategory !== 'all'

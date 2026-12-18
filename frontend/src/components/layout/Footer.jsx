@@ -26,7 +26,7 @@ export default function Footer() {
               <div className="w-11 h-11 rounded-full overflow-hidden border-2 border-[#95C623] bg-white p-0.5">
                 <img
                   src={logo}
-                  alt="ibtu logo"
+                  alt="ebtu logo"
                   className="w-full h-full object-cover rounded-full"
                   onError={(e) => {
                     e.currentTarget.style.display = 'none'
@@ -35,7 +35,7 @@ export default function Footer() {
               </div>
               <div>
                 <span className="font-sans text-2xl font-extrabold tracking-tight text-white block">
-                  ibtu
+                  ebtu
                 </span>
                 <span className="text-xs text-[#95C623] tracking-widest font-semibold uppercase">
                   ሀበሻን ጥበብ
@@ -44,7 +44,7 @@ export default function Footer() {
             </Link>
 
             <p className="text-sm text-white/75 leading-relaxed max-w-sm">
-              ibtu is an Ethiopian fashion e-commerce destination celebrating cultural identity, handspun cotton, and authentic Tibeb craftsmanship for the modern world.
+              ebtu is an Ethiopian fashion e-commerce destination celebrating cultural identity, handspun cotton, and authentic Tibeb craftsmanship for the modern world.
             </p>
 
             {/* Social Media Links */}
@@ -203,7 +203,7 @@ export default function Footer() {
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#95C623] shrink-0" />
-                <span>support@ibtu.com</span>
+                <span>support@ebtu.com</span>
               </li>
               <li className="pt-2">
                 <div className="p-3 bg-white/5 rounded-xl border border-white/10 flex items-center gap-2">
@@ -219,7 +219,7 @@ export default function Footer() {
 
         {/* Bottom Section */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-white/60">
-          <p>© 2026 ibtu (ሀበሻን ጥበብ). All rights reserved.</p>
+          <p>© 2026 ebtu (ሀበሻን ጥበብ). All rights reserved.</p>
 
           {/* Payment Method Badges */}
           <div className="flex flex-wrap items-center gap-2">

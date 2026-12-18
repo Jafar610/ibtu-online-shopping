@@ -116,7 +116,7 @@ export default function ProductTabs({ product }) {
             </div>
 
             <p className="text-[10px] text-gray-400 leading-relaxed">
-              * Delivery times are estimates and may vary. ibtu is not responsible for delays caused
+              * Delivery times are estimates and may vary. ebtu is not responsible for delays caused
               by customs or external factors. All policies are subject to update — please review our
               latest terms on the website.
             </p>

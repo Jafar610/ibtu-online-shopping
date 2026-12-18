@@ -31,7 +31,7 @@ export default function Newsletter() {
         </div>
 
         <h2 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold text-[#103321] tracking-tight">
-          Stay Inspired with ibtu
+          Stay Inspired with ebtu
         </h2>
         <p className="text-sm text-[#95C623] font-semibold tracking-wide mt-1">
           ከኢብቱ ጋር አዳዲስ የፋሽን ጥበባትን ይከታተሉ

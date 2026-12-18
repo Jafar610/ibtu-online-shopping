@@ -98,17 +98,17 @@ export default function Login() {
   return (
     <AuthLayout subtitle="Welcome back! Access your orders, saved items, and personalized Ethiopian fashion recommendations.">
       <div className="space-y-6">
-        {/* Header with IBTU Logo */}
+        {/* Header with EBTU Logo */}
         <div className="text-center space-y-2">
           <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#95C623] bg-white p-0.5 mx-auto shadow-xs">
-            <img src={logoImg} alt="ibtu logo" className="w-full h-full object-cover rounded-full" />
+            <img src={logoImg} alt="ebtu logo" className="w-full h-full object-cover rounded-full" />
           </div>
           <div>
             <h1 className="font-serif text-2xl font-bold text-[#103321]">
               Welcome Back
             </h1>
             <p className="text-xs text-gray-500 mt-1">
-              Sign in to continue to your IBTU account.
+              Sign in to continue to your EBTU account.
             </p>
           </div>
         </div>
@@ -133,7 +133,7 @@ export default function Login() {
               setEmail(e.target.value)
               if (errors.email) setErrors((prev) => ({ ...prev, email: null }))
             }}
-            placeholder="admin@ibtu.com or user@example.com"
+            placeholder="admin@ebtu.com or user@example.com"
             icon={Mail}
             error={errors.email}
             required
@@ -183,7 +183,7 @@ export default function Login() {
             loading={loading}
             icon={LogIn}
           >
-            Sign In to ibtu
+            Sign In to ebtu
           </AuthButton>
         </form>
 
