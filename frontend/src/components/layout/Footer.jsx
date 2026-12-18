@@ -195,11 +195,11 @@ export default function Footer() {
             <ul className="space-y-3 text-xs text-white/80">
               <li className="flex items-start gap-2.5">
                 <MapPin className="w-4 h-4 text-[#95C623] shrink-0 mt-0.5" />
-                <span>Bole Sub-City, Atlas Road, Addis Ababa, Ethiopia</span>
+                <span>Behar dar,  Ethiopia</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Phone className="w-4 h-4 text-[#95C623] shrink-0" />
-                <span>+251 911 234 567 / +251 116 789 012</span>
+                <span>+251 919908010 / +251970444342</span>
               </li>
               <li className="flex items-center gap-2.5">
                 <Mail className="w-4 h-4 text-[#95C623] shrink-0" />
