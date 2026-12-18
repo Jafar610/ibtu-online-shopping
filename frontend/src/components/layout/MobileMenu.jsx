@@ -261,33 +261,6 @@ export default function MobileMenu({
             <span>Contact Us</span>
             <ChevronRight className="w-4 h-4 text-white/40" />
           </Link>
-
-          <a
-            href="#promotional-banner"
-            onClick={onClose}
-            className="flex items-center justify-between py-3 px-3 rounded-xl hover:bg-white/10 text-sm font-semibold text-white hover:text-[#95C623] transition-colors"
-          >
-            <span>Heritage & Deals</span>
-            <ChevronRight className="w-4 h-4 text-white/40" />
-          </a>
-
-          <a
-            href="#why-choose-us"
-            onClick={onClose}
-            className="flex items-center justify-between py-3 px-3 rounded-xl hover:bg-white/10 text-sm font-semibold text-white hover:text-[#95C623] transition-colors"
-          >
-            <span>Why Choose ebtu</span>
-            <ChevronRight className="w-4 h-4 text-white/40" />
-          </a>
-
-          <a
-            href="#newsletter"
-            onClick={onClose}
-            className="flex items-center justify-between py-3 px-3 rounded-xl hover:bg-white/10 text-sm font-semibold text-white hover:text-[#95C623] transition-colors"
-          >
-            <span>Join Newsletter</span>
-            <ChevronRight className="w-4 h-4 text-white/40" />
-          </a>
         </div>
 
         {/* Footer info in drawer */}
