@@ -7,7 +7,7 @@ import {
   ArrowUp,
   ShieldCheck,
 } from 'lucide-react'
-
+import logo from '../../assets/logo.jpg';
 export default function Footer() {
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -25,7 +25,7 @@ export default function Footer() {
             <Link to="/" className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-full overflow-hidden border-2 border-[#95C623] bg-white p-0.5">
                 <img
-                  src="/src/assets/logo.jpg"
+                  src={logo}
                   alt="ibtu logo"
                   className="w-full h-full object-cover rounded-full"
                   onError={(e) => {

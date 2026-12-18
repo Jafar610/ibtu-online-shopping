@@ -13,7 +13,7 @@ import { useCart } from '../../context/CartContext'
 import { useWishlist } from '../../context/WishlistContext'
 import { useAuth } from '../../context/AuthContext'
 import AccountDropdown from './AccountDropdown'
-
+import logo from '../../assets/logo.jpg';
 export default function Navbar({
   onOpenSearch,
   onOpenMobileMenu,
@@ -103,7 +103,7 @@ export default function Navbar({
             <Link to="/" className="flex items-center gap-3 group">
               <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-full overflow-hidden border-2 border-[#95C623] shadow-sm bg-white p-0.5 transition-transform duration-300 group-hover:scale-105">
                 <img
-                  src="/src/assets/logo.jpg"
+                  src={logo}
                   alt="ibtu Logo"
                   className="w-full h-full object-cover rounded-full"
                   onError={(e) => {
