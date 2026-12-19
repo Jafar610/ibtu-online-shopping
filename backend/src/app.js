@@ -52,15 +52,31 @@ app.use(
 );
 
 // 2. CORS
+const allowedOrigins = [
+  'https://www.ebtu.jafarmohamed.com',
+  'https://ebtu.jafarmohamed.com',
+];
+
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL || 'https://www.ebtu.jafarmohamed.com',
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    },
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'X-Guest-Token'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'X-Guest-Token',
+    ],
     exposedHeaders: ['X-Guest-Token'],
     credentials: true,
   })
 );
+
 
 // 3. Body Parsers
 app.use(express.json({ limit: '10mb' }));
