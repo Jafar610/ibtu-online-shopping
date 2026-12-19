@@ -228,10 +228,10 @@ export default function ContactPage() {
                         Our Location
                       </h3>
                       <p className="text-sm font-semibold text-gray-900">
-                        Bole Sub-City, Atlas Road
+                        Bahir dar, kebele 4 shema tera
                       </p>
                       <p className="text-xs text-gray-600">
-                        Addis Ababa, Ethiopia
+                        Ethiopia
                       </p>
                     </div>
                   </div>
@@ -246,10 +246,10 @@ export default function ContactPage() {
                         Phone & WhatsApp
                       </h3>
                       <p className="text-sm font-semibold text-gray-900">
-                        +251 911 234 567
+                        +251916908010
                       </p>
                       <p className="text-xs text-gray-600">
-                        +251 116 789 012
+                        +251970444342
                       </p>
                     </div>
                   </div>
