@@ -5,6 +5,7 @@ import { categoryApi } from '../../services/api/categoryApi'
 import { useWishlist } from '../../context/WishlistContext'
 import { useCart } from '../../context/CartContext'
 import { useAuth } from '../../context/AuthContext'
+import logoImg from '../../assets/logo.jpg'
 
 export default function MobileMenu({
   isOpen,
@@ -63,7 +64,7 @@ export default function MobileMenu({
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-full overflow-hidden border-2 border-[#95C623] bg-white flex items-center justify-center p-0.5">
               <img
-                src="/src/assets/logo.jpg"
+                src={logoImg}
                 alt="ebtu logo"
                 className="w-full h-full object-cover rounded-full"
                 onError={(e) => {
@@ -266,12 +267,12 @@ export default function MobileMenu({
         {/* Footer info in drawer */}
         <div className="p-4 border-t border-white/10 bg-black/20 text-xs text-white/70 space-y-2">
           <div className="flex items-center gap-2">
-            <MapPin className="w-3.5 h-3.5 text-[#95C623]" />
-            <span>Addis Ababa, Bole & Nationwide Shipping</span>
+            <MapPin className="w-3.5 h-3.5 text-[#95C623] shrink-0" />
+            <span>Bahir dar, kebele 4 shema tera, Ethiopia</span>
           </div>
           <div className="flex items-center gap-2">
-            <Phone className="w-3.5 h-3.5 text-[#95C623]" />
-            <span>+251 911 234 567</span>
+            <Phone className="w-3.5 h-3.5 text-[#95C623] shrink-0" />
+            <span>+251916908010 / +251970444342</span>
           </div>
         </div>
       </div>
