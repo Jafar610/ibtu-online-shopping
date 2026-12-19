@@ -32,7 +32,7 @@ class SitemapController {
       const baseUrl = (
         process.env.SITE_URL ||
         process.env.FRONTEND_URL ||
-        'https://ibtu-shop.jafarmohamed.com'
+        'https://ebtu.jafarmohamed.com'
       ).replace(/\/+$/, '');
 
       const [categories] = await pool.query(

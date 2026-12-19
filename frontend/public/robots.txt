@@ -12,4 +12,4 @@ Disallow: /register
 Disallow: /forgot-password
 Disallow: /reset-password
 
-Sitemap: https://ibtu-shop.jafarmohamed.com/sitemap.xml
+Sitemap: https://ebtu.jafarmohamed.com/sitemap.xml

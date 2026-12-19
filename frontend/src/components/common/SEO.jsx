@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
 export const SITE_NAME = 'EBTU – ሀበሻን ጥበብ'
-export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://ibtu-shop.jafarmohamed.com').replace(/\/+$/, '')
+export const SITE_URL = (import.meta.env.VITE_SITE_URL || 'https://ebtu.jafarmohamed.com').replace(/\/+$/, '')
 export const DEFAULT_OG_IMAGE = `${SITE_URL}/logo.jpg`
 
 function setMetaTag(attrName, attrValue, content) {
@@ -35,6 +35,8 @@ export default function SEO({
   noindex = false,
   structuredData = null,
 }) {
+  const serializedLd = structuredData ? JSON.stringify(structuredData) : ''
+
   useEffect(() => {
     const fullTitle = title || 'EBTU – Habesha Clothes and Ethiopian Traditional Clothing Online'
     const metaDesc =
@@ -67,26 +69,27 @@ export default function SEO({
     setMetaTag('name', 'twitter:image', ogImage)
 
     // Structured Data (JSON-LD)
-    const existingScripts = document.head.querySelectorAll('script[data-ibtu-seo-ld="true"]')
+    const existingScripts = document.head.querySelectorAll('script[data-ebtu-seo-ld="true"], script[data-ibtu-seo-ld="true"]')
     existingScripts.forEach((s) => s.remove())
 
-    if (structuredData) {
-      const payloads = Array.isArray(structuredData) ? structuredData : [structuredData]
+    if (serializedLd) {
+      const parsed = JSON.parse(serializedLd)
+      const payloads = Array.isArray(parsed) ? parsed : [parsed]
       payloads.forEach((item) => {
         if (!item) return
         const script = document.createElement('script')
         script.type = 'application/ld+json'
-        script.setAttribute('data-ibtu-seo-ld', 'true')
+        script.setAttribute('data-ebtu-seo-ld', 'true')
         script.textContent = JSON.stringify(item)
         document.head.appendChild(script)
       })
     }
 
     return () => {
-      const scripts = document.head.querySelectorAll('script[data-ibtu-seo-ld="true"]')
+      const scripts = document.head.querySelectorAll('script[data-ebtu-seo-ld="true"], script[data-ibtu-seo-ld="true"]')
       scripts.forEach((s) => s.remove())
     }
-  }, [title, description, canonicalPath, image, type, noindex, structuredData])
+  }, [title, description, canonicalPath, image, type, noindex, serializedLd])
 
   return null
 }

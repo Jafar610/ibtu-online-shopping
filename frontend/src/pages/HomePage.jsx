@@ -49,10 +49,11 @@ export default function HomePage() {
       url: SITE_URL,
       logo: DEFAULT_OG_IMAGE,
       email: 'support@ebtu.com',
+      telephone: '+251916908010',
       address: {
         '@type': 'PostalAddress',
-        streetAddress: 'Bole Sub-City, Atlas Road',
-        addressLocality: 'Addis Ababa',
+        streetAddress: 'Kebele 4, Shema Tera',
+        addressLocality: 'Bahir Dar',
         addressCountry: 'ET',
       },
     },

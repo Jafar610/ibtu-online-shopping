@@ -1,18 +1,3 @@
-/**
- * IBTU E-Commerce Backend
- * src/app.js
- *
- * Express Application Setup
- * Configured in accordance with Phase 1 Step 3 & Step 4 specifications:
- * 1. Security middleware (Helmet)
- * 2. CORS
- * 3. Request body parsers
- * 4. API rate limiting
- * 5. API routes
- * 6. 404 Not Found middleware
- * 7. Centralized Error middleware
- */
-
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -69,7 +54,7 @@ app.use(
 // 2. CORS
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+    origin: process.env.FRONTEND_URL || 'https://www.ebtu.jafarmohamed.com',
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'X-Guest-Token'],
     exposedHeaders: ['X-Guest-Token'],
