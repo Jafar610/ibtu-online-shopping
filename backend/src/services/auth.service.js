@@ -249,8 +249,10 @@ class AuthService {
       [hashedToken, expiresAt, users[0].id]
     );
 
-    const resetLink = `${process.env.FRONTEND_URL || 'http://localhost:5173'}/reset-password?token=${rawToken}`;
-    console.log('🔑 [DEV] Password reset link:', resetLink);
+    const resetLink = `${(process.env.FRONTEND_URL || 'https://ebtu.jafarmohamed.com').replace(/\/+$/, '')}/reset-password?token=${rawToken}`;
+    if (process.env.NODE_ENV !== 'production') {
+      console.log('[DEV] Password reset link:', resetLink);
+    }
 
     return { message: genericMessage };
   }

@@ -52,10 +52,20 @@ app.use(
 );
 
 // 2. CORS
-const allowedOrigins = [
-  'https://www.ebtu.jafarmohamed.com',
-  'https://ebtu.jafarmohamed.com',
-];
+const envFrontendOrigin = process.env.FRONTEND_URL
+  ? process.env.FRONTEND_URL.replace(/\/+$/, '')
+  : null;
+
+const allowedOrigins = Array.from(
+  new Set(
+    [
+      'https://www.ebtu.jafarmohamed.com',
+      'https://ebtu.jafarmohamed.com',
+      envFrontendOrigin,
+      ...(process.env.NODE_ENV !== 'production' ? ['http://localhost:5173'] : []),
+    ].filter(Boolean)
+  )
+);
 
 app.use(
   cors({
