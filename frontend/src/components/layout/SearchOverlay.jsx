@@ -2,7 +2,6 @@ import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Search, X, ArrowRight, Tag, Loader2 } from 'lucide-react'
 import { productApi } from '../../services/api/productApi'
-import { products as defaultProducts } from '../../data/products'
 
 export default function SearchOverlay({ isOpen, onClose, onSelectProduct }) {
   const [query, setQuery] = useState('')
@@ -39,16 +38,7 @@ export default function SearchOverlay({ isOpen, onClose, onSelectProduct }) {
           setSearchResults(res.products || [])
         })
         .catch(() => {
-          // fallback to local filter
-          const q = query.toLowerCase()
-          const localMatches = defaultProducts.filter(
-            (p) =>
-              p.name.toLowerCase().includes(q) ||
-              p.amharicName?.toLowerCase().includes(q) ||
-              p.category.toLowerCase().includes(q) ||
-              p.description.toLowerCase().includes(q)
-          )
-          setSearchResults(localMatches.slice(0, 6))
+          setSearchResults([])
         })
         .finally(() => {
           setIsSearching(false)

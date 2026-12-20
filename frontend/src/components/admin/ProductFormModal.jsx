@@ -293,7 +293,7 @@ export default function ProductFormModal({
         selectedFiles: selectedFiles.map((item) => item.file),
         variants: variants.map((v) => ({
           ...v,
-          price: Number(v.price) || Number(price),
+          price: Number(price),
           stock_quantity: Number(v.stockQuantity) || 0,
           low_stock_threshold: Number(v.lowStockThreshold) || 2,
           is_active: Boolean(v.active),
@@ -457,7 +457,14 @@ export default function ProductFormModal({
                   <input
                     type="number"
                     value={price}
-                    onChange={(e) => setPrice(e.target.value)}
+                    onChange={(e) => {
+                      const nextPrice = e.target.value
+                      setPrice(nextPrice)
+                      const numeric = Number(nextPrice)
+                      if (numeric > 0) {
+                        setVariants((prev) => prev.map((v) => ({ ...v, price: numeric })))
+                      }
+                    }}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-gray-200 text-xs focus:outline-hidden focus:border-[#103321]"
                   />
                   {errors.price && <p className="text-[11px] text-red-500 mt-1">{errors.price}</p>}

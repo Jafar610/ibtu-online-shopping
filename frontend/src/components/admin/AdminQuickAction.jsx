@@ -1,6 +1,39 @@
 import { Link } from 'react-router-dom'
 import { PlusCircle, ShoppingBag, Boxes, Users, ArrowUpRight } from 'lucide-react'
-import { adminQuickActions } from '../../data/admin/adminDashboardMockData'
+const QUICK_ACTIONS = [
+  {
+    id: 'add-product',
+    label: 'Add Product',
+    description: 'Publish new artisan attire to the catalog',
+    path: '/admin/products',
+    icon: 'PlusCircle',
+    color: 'forest',
+  },
+  {
+    id: 'manage-orders',
+    label: 'Review Orders',
+    description: 'Process pending customer purchases',
+    path: '/admin/orders',
+    icon: 'ShoppingBag',
+    color: 'amber',
+  },
+  {
+    id: 'inventory-check',
+    label: 'Adjust Inventory',
+    description: 'Update stock levels and low-stock limits',
+    path: '/admin/inventory',
+    icon: 'Boxes',
+    color: 'blue',
+  },
+  {
+    id: 'view-customers',
+    label: 'Customer Directory',
+    description: 'Browse registered accounts and engagement',
+    path: '/admin/customers',
+    icon: 'Users',
+    color: 'purple',
+  },
+]
 
 const ICON_MAP = {
   PlusCircle,
@@ -27,7 +60,7 @@ export default function AdminQuickAction() {
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {adminQuickActions.map((action) => {
+        {QUICK_ACTIONS.map((action) => {
           const Icon = ICON_MAP[action.icon] || PlusCircle
           const colorClass = COLOR_MAP[action.color] || COLOR_MAP.forest
 
