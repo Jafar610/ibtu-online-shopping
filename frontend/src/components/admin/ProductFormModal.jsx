@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { X, Plus, Trash2, Image as ImageIcon, AlertCircle, Check, Upload, Loader2 } from 'lucide-react'
 
 const DEFAULT_DEMO_IMAGES = [
@@ -92,7 +92,14 @@ export default function ProductFormModal({
   })
 
   const [errors, setErrors] = useState({})
+  const [submitError, setSubmitError] = useState(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
+
+  useEffect(() => {
+    if (categories.length > 0 && !categories.some((c) => Number(c.id) === Number(categoryId))) {
+      setCategoryId(categories[0].id)
+    }
+  }, [categories, categoryId])
 
   if (!isOpen) return null
 
@@ -219,33 +226,49 @@ export default function ProductFormModal({
     }
 
     setErrors(errs)
-    return Object.keys(errs).length === 0
+    if (Object.keys(errs).length > 0) {
+      if (errs.name || errs.category || errs.price || errs.stockCount) {
+        setActiveTab('basic')
+      } else if (errs.variants) {
+        setActiveTab('variants')
+      } else if (errs.image) {
+        setActiveTab('images')
+      }
+      setSubmitError(Object.values(errs)[0])
+      return false
+    }
+    setSubmitError(null)
+    return true
   }
 
   const handleSubmit = async (e) => {
     e.preventDefault()
+    setSubmitError(null)
     if (!validate()) return
 
     setIsSubmitting(true)
 
     try {
-      const selectedCat = categories.find((c) => c.id === Number(categoryId)) || categories[0]
+      const selectedCat = categories.find((c) => Number(c.id) === Number(categoryId)) || categories[0]
+      const resolvedCategoryId = selectedCat?.id ? Number(selectedCat.id) : Number(categoryId)
       const totalVariantStock = variants.reduce((sum, v) => sum + (Number(v.stockQuantity) || 0), 0)
       const finalStockCount = variants.length > 0 ? totalVariantStock : Number(stockCount)
+      const generatedSlug =
+        slug.trim() ||
+        name
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/(^-|-$)+/g, '') ||
+        `product-${Date.now()}`
 
       const productPayload = {
         id: product?.id,
-        category_id: Number(categoryId),
+        category_id: resolvedCategoryId,
         category: selectedCat?.slug || 'habesha-kemis',
         categoryName: selectedCat?.name || 'Habesha Kemis',
         name: name.trim(),
         amharicName: amharicName.trim() || null,
-        slug:
-          slug.trim() ||
-          name
-            .toLowerCase()
-            .replace(/[^a-z0-9]+/g, '-')
-            .replace(/(^-|-$)+/g, ''),
+        slug: generatedSlug,
         shortDescription: shortDescription.trim() || description.trim().slice(0, 150),
         description: description.trim(),
         material: fabric.trim(),
@@ -278,6 +301,8 @@ export default function ProductFormModal({
       }
 
       await onSave(productPayload)
+    } catch (err) {
+      setSubmitError(err?.message || 'Failed to save product. Please check your inputs and try again.')
     } finally {
       setIsSubmitting(false)
     }
@@ -336,7 +361,14 @@ export default function ProductFormModal({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="space-y-5">
+        {submitError && (
+          <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{submitError}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} noValidate className="space-y-5">
           {/* TAB 1: BASIC INFO & PRICING */}
           {activeTab === 'basic' && (
             <div className="space-y-4 animate-fadeIn">

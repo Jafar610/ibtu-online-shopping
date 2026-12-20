@@ -239,6 +239,7 @@ export default function AdminProductsPage() {
       await loadProducts()
     } catch (err) {
       showFeedback('error', err?.message || 'Failed to save product. Please verify permissions and input fields.')
+      throw err
     }
   }
 
