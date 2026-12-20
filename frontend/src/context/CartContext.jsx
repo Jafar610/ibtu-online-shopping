@@ -202,7 +202,22 @@ export function CartProvider({ children }) {
     setError(null)
 
     try {
-      const res = await cartApi.updateQuantity(item.id, qty)
+      let targetItemId = item.id ?? item.item_id ?? item.cart_item_id
+      if (!targetItemId && item.variant_id) {
+        const refreshed = await cartApi.getCart()
+        if (refreshed.data) {
+          setCart(refreshed.data)
+          const match = refreshed.data.items.find(
+            (i) => String(i.variant_id) === String(item.variant_id)
+          )
+          targetItemId = match?.id ?? match?.item_id ?? match?.cart_item_id
+        }
+      }
+      if (!targetItemId) {
+        throw new Error('Could not identify cart item ID. Please refresh and try again.')
+      }
+
+      const res = await cartApi.updateQuantity(targetItemId, qty)
       if (res.data) {
         setCart(res.data)
       }
@@ -227,7 +242,22 @@ export function CartProvider({ children }) {
     setError(null)
 
     try {
-      const res = await cartApi.removeItem(item.id)
+      let targetItemId = item.id ?? item.item_id ?? item.cart_item_id
+      if (!targetItemId && item.variant_id) {
+        const refreshed = await cartApi.getCart()
+        if (refreshed.data) {
+          setCart(refreshed.data)
+          const match = refreshed.data.items.find(
+            (i) => String(i.variant_id) === String(item.variant_id)
+          )
+          targetItemId = match?.id ?? match?.item_id ?? match?.cart_item_id
+        }
+      }
+      if (!targetItemId) {
+        throw new Error('Could not identify cart item ID. Please refresh and try again.')
+      }
+
+      const res = await cartApi.removeItem(targetItemId)
       if (res.data) {
         setCart(res.data)
         showNotification(`Removed "${item.name}" from your bag`)

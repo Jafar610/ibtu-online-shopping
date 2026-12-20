@@ -32,10 +32,12 @@ export function normalizeCartItem(item) {
     ? Number(item.available_quantity)
     : 99
 
+  const resolvedItemId = item.id ?? item.item_id ?? item.cart_item_id ?? null
+
   return {
-    key: String(item.id || item.item_id || item.variant_id),
-    id: item.id || item.item_id,
-    item_id: item.id || item.item_id,
+    key: String(resolvedItemId ?? item.variant_id),
+    id: resolvedItemId,
+    item_id: resolvedItemId,
     variant_id: item.variant_id,
     product_id: item.product_id,
     name: item.product_name,
@@ -65,7 +67,8 @@ export function normalizeCartItem(item) {
  * Normalizes a full cart response payload
  */
 export function normalizeCart(cartData) {
-  if (!cartData) {
+  const source = cartData?.cart || cartData
+  if (!source) {
     return {
       id: null,
       items: [],
@@ -75,17 +78,17 @@ export function normalizeCart(cartData) {
     }
   }
 
-  const items = Array.isArray(cartData.items) ? cartData.items.map(normalizeCartItem) : []
-  const subtotal = Number(cartData.subtotal) !== undefined && !isNaN(Number(cartData.subtotal))
-    ? Number(cartData.subtotal)
+  const items = Array.isArray(source.items) ? source.items.map(normalizeCartItem).filter(Boolean) : []
+  const subtotal = Number(source.subtotal) !== undefined && !isNaN(Number(source.subtotal))
+    ? Number(source.subtotal)
     : items.reduce((sum, it) => sum + it.subtotal, 0)
-  const totalItems = cartData.total_items !== undefined
-    ? Number(cartData.total_items)
+  const totalItems = source.total_items !== undefined
+    ? Number(source.total_items)
     : items.reduce((sum, it) => sum + it.quantity, 0)
-  const itemCount = cartData.item_count !== undefined ? Number(cartData.item_count) : items.length
+  const itemCount = source.item_count !== undefined ? Number(source.item_count) : items.length
 
   return {
-    id: cartData.id,
+    id: source.id,
     items,
     subtotal: Math.round(subtotal * 100) / 100,
     total_items: totalItems,
